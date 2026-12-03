@@ -173,6 +173,29 @@ def check_repair_and_remesh_chain():
     assert manifold(a)
 
 
+def check_remesh_chain_voxel_path():
+    # A generator's mesh often has a stray fin (three faces on one edge):
+    # QuadriFlow refuses it, so the chain must close it with the voxel step
+    # and then succeed. (The "fix poles" case, where QuadriFlow refused a
+    # TRELLIS.2 character after a plain voxel step, isn't reproduced here.)
+    fresh()
+    a = sphere("blob", r=1.0, segs=48, rings=24)
+    bm = bmesh.new()
+    bm.from_mesh(a.data)
+    bm.edges.ensure_lookup_table()
+    e = next(e for e in bm.edges if len(e.link_faces) == 2)
+    tip = next(v for v in e.link_faces[0].verts if v not in e.verts)
+    fin = bm.verts.new(tip.co * 1.05)   # a small fin just off the surface
+    bm.faces.new((e.verts[0], e.verts[1], fin))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(a.data)
+    bm.free()
+    assert not manifold(a)
+    res = kit.remesh_chain(a, target_faces=2000)
+    assert res["step"] == "voxel+quadriflow", res
+    assert res["quads"] > 0.9 and manifold(a), res
+
+
 def check_rigify_headless():
     fresh()
     meta, rig = kit.rigify_human()

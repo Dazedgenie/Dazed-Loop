@@ -382,7 +382,8 @@ def _quads(ob):
 def remesh_chain(ob, target_faces=8000, voxel=None, seed=0):
     """Generated triangle soup to quads, free and headless: QuadriFlow;
     if it refuses (open or multi-piece mesh), voxel remesh to close it then
-    QuadriFlow again; Decimate as the last resort. Voxel remesh loses thin
+    QuadriFlow again (voxel size defaults to the longest side / 150, with
+    fix poles on, then twice that); Decimate as the last resort. Voxel remesh loses thin
     parts (fingers, straps): rebuild those from a base or by script.
     Returns which step worked and the quad share."""
     keep = ob.data.copy()
@@ -400,16 +401,23 @@ def remesh_chain(ob, target_faces=8000, voxel=None, seed=0):
     if quadriflow():
         bpy.data.meshes.remove(keep)
         return {"step": "quadriflow", "faces": len(ob.data.polygons), "quads": _quads(ob)}
-    ob.data = keep.copy()
     dims = ob.dimensions
-    vs = voxel or max(dims) / 150
-    rm = ob.modifiers.new("Voxel", 'REMESH')
-    rm.mode = 'VOXEL'
-    rm.voxel_size = vs
-    apply_modifiers(ob)
-    if quadriflow():
-        bpy.data.meshes.remove(keep)
-        return {"step": "voxel+quadriflow", "voxel": vs, "faces": len(ob.data.polygons), "quads": _quads(ob)}
+    base = voxel or max(dims) / 150
+    # The voxel operator, not the Remesh modifier: only it has "fix poles", and
+    # without it QuadriFlow refuses most generated meshes after the voxel step
+    # ("needs to be manifold..."). Thin sheets and fins can still leave a
+    # surface it refuses, so a coarser voxel is tried next; tiny loose pieces
+    # the voxel step leaves behind are dropped each time.
+    for vs in (base, base * 2):
+        ob.data = keep.copy()
+        ob.data.remesh_voxel_size = vs
+        ob.data.use_remesh_fix_poles = True
+        _active(ob)
+        bpy.ops.object.voxel_remesh()
+        repair(ob, min_piece=0.01)
+        if quadriflow():
+            bpy.data.meshes.remove(keep)
+            return {"step": "voxel+quadriflow", "voxel": vs, "faces": len(ob.data.polygons), "quads": _quads(ob)}
     ob.data = keep
     dm = ob.modifiers.new("Decimate", 'DECIMATE')
     dm.ratio = min(1.0, target_faces * 2 / max(1, len(ob.data.polygons)))
