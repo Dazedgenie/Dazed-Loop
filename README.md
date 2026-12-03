@@ -69,6 +69,19 @@ Every round, the model is rendered from the same views as the sheet and laid ove
 - Python with Pillow and numpy.
 - Optional: an image generation tool, for making the sheet and extra views. Without one, the agent hands you the prompts and waits.
 
+## The free kit
+
+`skills/dazed-loop/kit/dazed_kit.py` is a small library the builder calls from its Blender scripts. It uses only Blender's own features (no paid add-ons) and every function runs in background mode:
+
+| Box it helps | Functions | What they do |
+|---|---|---|
+| Looks, silhouette | `plate_stack`, `plate_from_faces`, `shade_by_angle` | Armour and mech plates as separate stacked pieces with thickness, bevels and hardened normals, so they shade crisp instead of crumpled |
+| Looks | `paint_regions`, `unwrap`, `bake_colours` | Colour boundaries as mesh edges (sharp, never blurred), Minimum Stretch UVs, a clean Cycles bake |
+| Topology | `repair`, `remesh_chain` | Clean up a messy mesh and turn it into quads (QuadriFlow, with a voxel remesh fallback) |
+| Deformation | `rigid_bind`, `weight_report`, `rigify_human` | Rigid parts on one bone, catch vertices automatic weights missed, a Rigify rig without the viewport |
+
+Check it on your Blender with `blender -b --factory-startup -P skills/dazed-loop/kit/test_kit.py` (or `python skills/dazed-loop/kit/test_kit.py` with `pip install bpy`).
+
 ## Install
 
 Copy the `skills/dazed-loop` folder into your skills folder, for example `~/.claude/skills/dazed-loop` for Claude Code. The repository is also laid out as a Claude Code plugin.

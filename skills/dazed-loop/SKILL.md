@@ -28,6 +28,7 @@ The order is fixed: ask, target, measure, plan (with a block-out), build from th
 - **Project rules win.** Read the project's instruction file (`CLAUDE.md`, `AGENTS.md` or the like) and any memory you have for the user's standing rules: units, facing, skeleton, art style, budgets, folders. Where they differ from this file, they win.
 - **Lessons book.** Keep a lessons file for the project (default `docs/loop-lessons.md`): one short entry per trap, with the kind of asset, the part, what went wrong, the fix, and how many times it has been seen. Read only the entries that match this asset's kind and parts, never the whole book. The lessons book and the recipe library are what make later loops better than early ones; when both are empty, tell the user to expect more rounds on this model.
 - **Blender.** Use the installed Blender in background mode, or `pip install bpy` where there is none. On a machine with no display, render with Cycles on the CPU; Workbench and EEVEE need a display.
+- **Free kit.** `kit/dazed_kit.py` beside this file holds tested building blocks that run in background mode on Blender 4.2 and newer (tested on 5.2.2), using only Blender's own features: hard-surface plates (`plate_stack`, `plate_from_faces`), hard edges by angle (`shade_by_angle`), crisp colour regions and baking (`paint_regions`, `unwrap`, `bake_colours`), mesh clean-up and quad remeshing (`repair`, `remesh_chain`), and rigging (`rigid_bind`, `weight_report`, `rigify_human`). Add its folder to `sys.path` in the build script and use it wherever a stage below names it. `kit/test_kit.py` checks it on the installed Blender. Blender 4.1 removed `use_auto_smooth`; a script that still sets it, even behind `hasattr`, leaves every hard corner shading smooth, so use `shade_by_angle` instead.
 
 ## 1. The target
 
@@ -108,7 +109,7 @@ House rules for every model. These are defaults for a stylised, toon-shaded game
 - Closed surfaces, no inside-out faces, nothing loose, nothing passing through itself.
 - Textures are plain base colour; outline and banded shading belong to the shader, not the texture.
 - **UVs.** Every part is unwrapped with even texture density across the model (no part much blurrier or sharper than its neighbours), seams placed where the sheet draws a line or where they will not be seen, and no stretched or overlapping islands except mirrored halves.
-- **Rigged to the project's skeleton.** Characters are rigged to the skeleton the project's animations were made for. If the project does not say which, ask the user. Use the same bone names and rest pose, and place the joints where that skeleton expects them, so its animations play without retargeting. Rigid parts are parented whole to one bone; only organic parts are weighted.
+- **Rigged to the project's skeleton.** Characters are rigged to the skeleton the project's animations were made for. If the project does not say which, ask the user. Use the same bone names and rest pose, and place the joints where that skeleton expects them, so its animations play without retargeting. Rigid parts are parented whole to one bone (`rigid_bind`); only organic parts are weighted. After any automatic weighting, run `weight_report` and treat any unweighted vertex as a failed bind: Blender's automatic weights skip separate pieces and tiny meshes with only a warning.
 
 ### Build stages for detail (organic parts)
 
@@ -126,12 +127,14 @@ A toon shader's light bands show every bump in a mesh, and in a stylised look sm
 For rigid parts: armour plates, mech panels, weapons, buckles, boot soles, frames and pistons. Lofting these through station rings gives a solid striped tube; build them as separate pieces instead.
 
 1. **One object per piece.** Each plate, panel or rigid part is its own named object, as the planner's parts list sets out.
-2. **Plates from two outlines.** Trace the piece's outline in the front view and extrude it through its depth, trace its outline in the side view and extrude that across, and keep only where the two overlap (a boolean intersect). Then add a bevel (two or three segments) so the edges catch the light, and apply it.
+2. **Plates from two outlines.** Trace the piece's outline in the front view and extrude it through its depth, trace its outline in the side view and extrude that across, and keep only where the two overlap (a boolean intersect). Then add a bevel (two or three segments) so the edges catch the light, and apply it. For a plate that follows a body surface, copy those faces into their own plate with `plate_from_faces` (it insets the edge, lifts the plate by its layer and adds thickness, bevel and hardened normals); for a traced plate, `plate_stack` does the same on a thin patch.
 3. **Frame underneath.** The mechanical frame (struts, pistons, cables, joint discs) is built from cylinders, discs and boxes, in the frame colour.
-4. **Real gaps.** Plates sit off the frame and off each other by the gap the sheet shows, so the dark frame reads between them. Never merge plates into one skin.
-5. **Sharp shading.** Hard-surface parts keep flat faces and sharp edges: use weighted normals (Weighted Normal modifier) instead of the smooth-normals stage.
+4. **Real gaps.** Plates sit off the frame and off each other by the gap the sheet shows, so the dark frame reads between them. Never merge plates into one skin. Where plates overlap like shingles (pauldrons, thighs, shins, feet), plan each as several stacked pieces from the start, each a layer above the one it covers.
+5. **Sharp shading.** Hard-surface parts keep flat faces and sharp edges: `shade_by_angle` (about 30 degrees) and weighted normals (Weighted Normal modifier, Keep Sharp) instead of the smooth-normals stage. The kit's plates already have both.
 6. **Details as decals.** Numbers, panel lines, bolts, warning stripes and markings go on as a decal texture, not geometry. Lights, eyes and glowing strips get an emissive material in the sheet's colour.
 7. **Colour by part.** Each piece takes its colour from `palette.json` as a whole; two-colour plates use a decal or a material split along a line the sheet draws.
+
+On organic parts too, a colour boundary the sheet draws sharp (a white chest, dark socks, eye whites) is an edge loop in the mesh with one colour each side (`paint_regions`), not a soft line in a texture. Bake it with `bake_colours` only when the game needs a texture; it bakes at twice the size and scales down, so the edge stays crisp.
 
 ## 4. Overlay check (every round, before the judge)
 
