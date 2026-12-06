@@ -1,0 +1,180 @@
+{
+  "method": "img2img: clay render VAE-encoded as init latent, denoise 0.8, plus clay + design (flattened on mid-grey) as ReferenceMultiLatent refs, prompt_a (brief's prompt unchanged)",
+  "model": "flux3-image-klein-int8-convrot, qwen3vl_4b_int8_convrot, flux2-vae; 16 steps euler/simple cfg 1",
+  "pass_rule": "silhouette IoU >= 0.93 (clay mask tol 1 on its clean render background, painted mask tol 14 on its corner colour)",
+  "views": {
+    "front": {
+      "seed": 1,
+      "iou": 0.9565,
+      "edge_agree": 0.7553,
+      "pass": true,
+      "seconds": 23.2,
+      "other_seed": [
+        {
+          "seed": 2,
+          "iou": 0.9465,
+          "edge_agree": 0.7362
+        }
+      ]
+    },
+    "front_right": {
+      "seed": 1,
+      "iou": 0.9853,
+      "edge_agree": 0.9807,
+      "pass": true,
+      "seconds": 23.9,
+      "other_seed": [
+        {
+          "seed": 2,
+          "iou": 0.9809,
+          "edge_agree": 0.9846
+        }
+      ]
+    },
+    "left": {
+      "seed": 2,
+      "iou": 0.9528,
+      "edge_agree": 0.9691,
+      "pass": true,
+      "seconds": 22.8,
+      "other_seed": [
+        {
+          "seed": 1,
+          "iou": 0.951,
+          "edge_agree": 0.9594
+        }
+      ]
+    },
+    "back_right": {
+      "seed": 2,
+      "iou": 0.972,
+      "edge_agree": 0.9774,
+      "pass": true,
+      "seconds": 22.9,
+      "other_seed": [
+        {
+          "seed": 1,
+          "iou": 0.9668,
+          "edge_agree": 0.9615
+        }
+      ]
+    },
+    "back": {
+      "seed": 1,
+      "iou": 0.9623,
+      "edge_agree": 0.8919,
+      "pass": true,
+      "seconds": 23.8,
+      "other_seed": [
+        {
+          "seed": 2,
+          "iou": 0.9593,
+          "edge_agree": 0.9394
+        }
+      ]
+    },
+    "back_left": {
+      "seed": 1,
+      "iou": 0.9795,
+      "edge_agree": 0.9686,
+      "pass": true,
+      "seconds": 23.8,
+      "other_seed": [
+        {
+          "seed": 2,
+          "iou": 0.9764,
+          "edge_agree": 0.984
+        }
+      ]
+    },
+    "right": {
+      "seed": 2,
+      "iou": 0.9795,
+      "edge_agree": 0.964,
+      "pass": true,
+      "seconds": 22.8,
+      "other_seed": [
+        {
+          "seed": 1,
+          "iou": 0.9744,
+          "edge_agree": 0.9625
+        }
+      ]
+    },
+    "front_left": {
+      "seed": 2,
+      "iou": 0.9773,
+      "edge_agree": 0.9612,
+      "pass": true,
+      "seconds": 22.9,
+      "other_seed": [
+        {
+          "seed": 1,
+          "iou": 0.9758,
+          "edge_agree": 0.9108
+        }
+      ]
+    },
+    "top_front": {
+      "seed": 1,
+      "iou": 0.9696,
+      "edge_agree": 0.9463,
+      "pass": true,
+      "seconds": 23.8,
+      "other_seed": [
+        {
+          "seed": 2,
+          "iou": 0.9546,
+          "edge_agree": 0.966
+        }
+      ]
+    },
+    "top_back": {
+      "seed": 1,
+      "iou": 0.9445,
+      "edge_agree": 0.9479,
+      "pass": true,
+      "seconds": 23.9,
+      "other_seed": [
+        {
+          "seed": 2,
+          "iou": 0.9425,
+          "edge_agree": 0.9584
+        }
+      ]
+    },
+    "under_front": {
+      "seed": 2,
+      "iou": 0.9775,
+      "edge_agree": 0.977,
+      "pass": true,
+      "seconds": 22.8,
+      "other_seed": [
+        {
+          "seed": 1,
+          "iou": 0.9661,
+          "edge_agree": 0.9469
+        }
+      ]
+    },
+    "under_back": {
+      "seed": 2,
+      "iou": 0.9773,
+      "edge_agree": 0.9842,
+      "pass": true,
+      "seconds": 22.8,
+      "other_seed": [
+        {
+          "seed": 1,
+          "iou": 0.9767,
+          "edge_agree": 0.966
+        }
+      ]
+    }
+  },
+  "notes": {
+    "front_accents": "Cyan accents on the front view: 2 chest vents (x 468/562, y 259) with their borders 100% on strong clay edges, and a chest light (x 518, y 288) with 50% of its border on clay edges. Eyes (x 504/528, y 154) have 0% of their border on clay edges because the clay face has no eye geometry; their height moved 17 px between seeds. Mirror symmetry is good: the pairs sit 1-3 px from mirror images about the clay axis x=515, and the accent overlap with its mirror is 0.68.",
+    "back_views": "back, back_left, back_right and top_back have a face with cyan eyes painted on the back of the head, plus cyan lights on the back. The model reads the back of the clay as a front. Projecting these as they are would put eyes on the back of the head.",
+    "front_check_failed_without_init": "References only (clay + design, empty latent) copies the design picture and ignores the clay outline: IoU 0.81/0.84."
+  }
+}
