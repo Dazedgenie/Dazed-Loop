@@ -46,46 +46,73 @@
       ]
     },
     "back_right": {
-      "seed": 2,
-      "iou": 0.972,
-      "edge_agree": 0.9774,
+      "method": "img2img denoise 0.8, rear prompt (prompt_rear)",
+      "seed": 1,
+      "iou": 0.9709,
+      "edge_agree": 0.968,
       "pass": true,
-      "seconds": 22.9,
+      "seconds": 23.9,
+      "head_cyan_px": 0,
+      "all_cyan_px": 229,
       "other_seed": [
         {
-          "seed": 1,
-          "iou": 0.9668,
-          "edge_agree": 0.9615
+          "seed": 2,
+          "iou": 0.9683,
+          "edge_agree": 0.9843,
+          "head_cyan_px": 0,
+          "all_cyan_px": 0
         }
-      ]
+      ],
+      "old": {
+        "iou": 0.972,
+        "note": "old_paint_back_right.png, front prompt, face painted on back of head"
+      }
     },
     "back": {
+      "method": "img2img denoise 0.8, rear prompt (prompt_rear)",
       "seed": 1,
-      "iou": 0.9623,
-      "edge_agree": 0.8919,
+      "iou": 0.9651,
+      "edge_agree": 0.9602,
       "pass": true,
-      "seconds": 23.8,
+      "seconds": 24.3,
+      "head_cyan_px": 0,
+      "all_cyan_px": 52,
       "other_seed": [
         {
           "seed": 2,
-          "iou": 0.9593,
-          "edge_agree": 0.9394
+          "iou": 0.9628,
+          "edge_agree": 0.95,
+          "head_cyan_px": 0,
+          "all_cyan_px": 81
         }
-      ]
+      ],
+      "old": {
+        "iou": 0.9623,
+        "note": "old_paint_back.png, front prompt, face painted on back of head"
+      }
     },
     "back_left": {
+      "method": "img2img denoise 0.8, rear prompt (prompt_rear)",
       "seed": 1,
-      "iou": 0.9795,
-      "edge_agree": 0.9686,
+      "iou": 0.98,
+      "edge_agree": 0.9661,
       "pass": true,
       "seconds": 23.8,
+      "head_cyan_px": 0,
+      "all_cyan_px": 0,
       "other_seed": [
         {
           "seed": 2,
-          "iou": 0.9764,
-          "edge_agree": 0.984
+          "iou": 0.9756,
+          "edge_agree": 0.9861,
+          "head_cyan_px": 0,
+          "all_cyan_px": 0
         }
-      ]
+      ],
+      "old": {
+        "iou": 0.9795,
+        "note": "old_paint_back_left.png, front prompt, face painted on back of head"
+      }
     },
     "right": {
       "seed": 2,
@@ -130,18 +157,27 @@
       ]
     },
     "top_back": {
+      "method": "img2img denoise 0.8, rear prompt (prompt_rear)",
       "seed": 1,
-      "iou": 0.9445,
-      "edge_agree": 0.9479,
+      "iou": 0.9453,
+      "edge_agree": 0.9643,
       "pass": true,
       "seconds": 23.9,
+      "head_cyan_px": 0,
+      "all_cyan_px": 642,
       "other_seed": [
         {
           "seed": 2,
-          "iou": 0.9425,
-          "edge_agree": 0.9584
+          "iou": 0.9403,
+          "edge_agree": 0.9732,
+          "head_cyan_px": 0,
+          "all_cyan_px": 0
         }
-      ]
+      ],
+      "old": {
+        "iou": 0.9445,
+        "note": "old_paint_top_back.png, front prompt, face painted on back of head"
+      }
     },
     "under_front": {
       "seed": 2,
@@ -174,7 +210,23 @@
   },
   "notes": {
     "front_accents": "Cyan accents on the front view: 2 chest vents (x 468/562, y 259) with their borders 100% on strong clay edges, and a chest light (x 518, y 288) with 50% of its border on clay edges. Eyes (x 504/528, y 154) have 0% of their border on clay edges because the clay face has no eye geometry; their height moved 17 px between seeds. Mirror symmetry is good: the pairs sit 1-3 px from mirror images about the clay axis x=515, and the accent overlap with its mirror is 0.68.",
-    "back_views": "back, back_left, back_right and top_back have a face with cyan eyes painted on the back of the head, plus cyan lights on the back. The model reads the back of the clay as a front. Projecting these as they are would put eyes on the back of the head.",
+    "back_views": "Rerun 2026-12-06 with the rear prompt: 0 bright cyan pixels in the head region on all 4 and no face checked by eye. Old versions kept as old_paint_<view>.png. Remaining cyan: a small waist light on back and two backpack lights on top_back and back_right.",
     "front_check_failed_without_init": "References only (clay + design, empty latent) copies the design picture and ignores the clay outline: IoU 0.81/0.84."
+  },
+  "front_saturated": {
+    "paint_front_sat_s3.png": {
+      "seed": 3,
+      "prompt": "prompt_a + \"Rich saturated cobalt blue like the second image, not greyish.\"",
+      "iou": 0.9696,
+      "edge_agree": 0.9014,
+      "seconds": 24.3
+    },
+    "paint_front_sat_s4.png": {
+      "seed": 4,
+      "prompt": "prompt_a + \"Rich saturated cobalt blue like the second image, not greyish.\"",
+      "iou": 0.9435,
+      "edge_agree": 0.713,
+      "seconds": 22.8
+    }
   }
 }

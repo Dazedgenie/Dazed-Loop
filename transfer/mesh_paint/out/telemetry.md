@@ -24,3 +24,14 @@ Note on the check: the clay renders' lit faces are nearly the background grey (1
 silhouette into pieces (front: 185k px instead of 297k). The clay render's background is perfectly flat (±1 dither), so the clay
 mask uses tolerance 1. The painted picture's background is generated and noisy, so its mask uses 14. With the broken mask every
 picture scored ~0.55-0.60. The reported numbers use the fixed masks.
+
+## Follow-up: rear views and saturated front (17:54-17:59 local)
+
+| step | start | wall | s/picture | peak VRAM MiB | tool calls | result |
+|---|---|---|---|---|---|---|
+| GPU and queue check, rear prompt, head-cyan check script | 17:52 | ~2 min | - | 10597 | 2 | old back 182 / top_back 97 cyan px in head region |
+| 4 rear views x seeds 1,2, img2img 0.8, rear prompt | 17:54 | 3.1 min | 22.9-24.3 | 12261 | 1 | all pass (0.940-0.980), 0 head cyan on all 8 |
+| front saturated, seeds 3,4 | 17:57 | 47 s | 24.3 / 22.8 | 12253 | (same call) | IoU 0.970 / 0.944 |
+| eye check, swap files, checks.json, sheet | 17:59 | ~2 min | - | - | 4 | no face on any back view |
+
+10 more Klein pictures, about 4 minutes of GPU time. No extra seeds were needed. No approval waits.
