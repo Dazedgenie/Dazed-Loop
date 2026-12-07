@@ -1,0 +1,258 @@
+{
+  "method": "FLUX 3 Klein img2img: clay_head_<view> as start latent, denoise 0.8, 16 steps euler/simple cfg 1, 1024x1024; 3 references (clay, normal, design head crop front/back); prompts prompt_front/side/rear.txt",
+  "model": "flux3-image-klein-int8-convrot, qwen3vl_4b_int8_convrot, flux2-vae",
+  "pass_rule": "pass = silhouette IoU >= 0.93 (clay mask tol 1, painted mask tol 14, background colour from the two top corners, only border-connected pixels count as background); rear views also cyan_px <= 30. pass_outline = at least 0.85 of the clay outline has a painted edge within 3 px (colour-free; the IoU mask leaks into silver plates painted in the background grey).",
+  "pick_rule": "front_left/front_right and left/right share one seed (front pair must show cyan eyes in both); rear views prefer no cyan; then higher IoU",
+  "views": {
+    "front": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.8742,
+        "edge_agree": 0.9787,
+        "outline_agree": 0.9619,
+        "cyan_px": 267,
+        "pass": false,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 60.4,
+        "peak_vram_mib": 13113
+      },
+      "other": {
+        "iou": 0.7637,
+        "edge_agree": 0.9902,
+        "outline_agree": 0.9626,
+        "cyan_px": 911,
+        "pass": false,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 34.0,
+        "peak_vram_mib": 13173
+      }
+    },
+    "front_right": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.877,
+        "edge_agree": 0.9961,
+        "outline_agree": 0.975,
+        "cyan_px": 1161,
+        "pass": false,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 35.9,
+        "peak_vram_mib": 13229
+      },
+      "other": {
+        "iou": 0.9635,
+        "edge_agree": 0.9973,
+        "outline_agree": 0.9821,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 39.4,
+        "peak_vram_mib": 13290
+      }
+    },
+    "left": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.9487,
+        "edge_agree": 0.9937,
+        "outline_agree": 0.8667,
+        "cyan_px": 214,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 35.4,
+        "peak_vram_mib": 13177
+      },
+      "other": {
+        "iou": 0.9468,
+        "edge_agree": 0.9913,
+        "outline_agree": 0.8685,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 39.2,
+        "peak_vram_mib": 13675
+      }
+    },
+    "back_right": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.9681,
+        "edge_agree": 0.9952,
+        "outline_agree": 0.9346,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 36.1,
+        "peak_vram_mib": 13164
+      },
+      "other": {
+        "iou": 0.9623,
+        "edge_agree": 0.9976,
+        "outline_agree": 0.9361,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 35.9,
+        "peak_vram_mib": 13283
+      }
+    },
+    "back": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.9816,
+        "edge_agree": 0.987,
+        "outline_agree": 0.9667,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 35.9,
+        "peak_vram_mib": 13171
+      },
+      "other": {
+        "iou": 0.974,
+        "edge_agree": 0.9982,
+        "outline_agree": 0.9679,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 37.9,
+        "peak_vram_mib": 13414
+      }
+    },
+    "back_left": {
+      "picked_seed": 2,
+      "picked": {
+        "iou": 0.9743,
+        "edge_agree": 0.9953,
+        "outline_agree": 0.9375,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 35.4,
+        "peak_vram_mib": 13280
+      },
+      "other": {
+        "iou": 0.9254,
+        "edge_agree": 0.9897,
+        "outline_agree": 0.9434,
+        "cyan_px": 0,
+        "pass": false,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 35.9,
+        "peak_vram_mib": 13401
+      }
+    },
+    "right": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.9667,
+        "edge_agree": 0.9962,
+        "outline_agree": 0.9526,
+        "cyan_px": 455,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 34.9,
+        "peak_vram_mib": 13139
+      },
+      "other": {
+        "iou": 0.9185,
+        "edge_agree": 0.9979,
+        "outline_agree": 0.9474,
+        "cyan_px": 0,
+        "pass": false,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 37.3,
+        "peak_vram_mib": 13685
+      }
+    },
+    "front_left": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.7014,
+        "edge_agree": 0.9969,
+        "outline_agree": 0.9765,
+        "cyan_px": 483,
+        "pass": false,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 35.4,
+        "peak_vram_mib": 13227
+      },
+      "other": {
+        "iou": 0.9441,
+        "edge_agree": 0.997,
+        "outline_agree": 0.9779,
+        "cyan_px": 632,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 35.6,
+        "peak_vram_mib": 13083
+      }
+    },
+    "top_front": {
+      "picked_seed": 1,
+      "picked": {
+        "iou": 0.9902,
+        "edge_agree": 0.9911,
+        "outline_agree": 0.9677,
+        "cyan_px": 3049,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 35.9,
+        "peak_vram_mib": 13115
+      },
+      "other": {
+        "iou": 0.9285,
+        "edge_agree": 0.9949,
+        "outline_agree": 0.9612,
+        "cyan_px": 1600,
+        "pass": false,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 39.4,
+        "peak_vram_mib": 13512
+      }
+    },
+    "top_back": {
+      "picked_seed": 2,
+      "picked": {
+        "iou": 0.9949,
+        "edge_agree": 0.9945,
+        "outline_agree": 0.9714,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 2,
+        "seconds": 36.4,
+        "peak_vram_mib": 13309
+      },
+      "other": {
+        "iou": 0.9823,
+        "edge_agree": 0.9858,
+        "outline_agree": 0.9768,
+        "cyan_px": 0,
+        "pass": true,
+        "pass_outline": true,
+        "seed": 1,
+        "seconds": 35.6,
+        "peak_vram_mib": 13083
+      }
+    }
+  }
+}
