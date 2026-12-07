@@ -48,9 +48,9 @@ A new project starts with both empty. Expect more rounds and lower scores at fir
 3. **Measure.** A script reads the sheet and records widths and depths at stations up the model, plus garments, palette and swatches.
 4. **Plan.** A planner picks a build route for each part, lists the views the sheet does not show, blocks the model out in boxes, and writes a build plan with a pass test per part.
 5. **Build.** A builder scripts the model from the plan and the measurements. Nothing is shaped by eye.
-6. **Check.** Renders are laid over the sheet. Shape has to pass (every station within 1 cm, 97% overlap per view) before looks are judged.
-7. **Judge.** A fresh judge with no history scores the round out of 10 and lists every gap.
-8. **Repeat** until the score reaches 8, the loop stalls, or time runs out. Solved parts are saved as recipes for the next model.
+6. **Gate.** A script measures the exported model against the sheet and gives four separate pass boxes: silhouette, topology, deformation and looks. A fail goes straight back to the builder with a one-page fix list. No judge sees a model that fails.
+7. **Judge.** A fresh judge with no history scores only what needs eyes: form, paint, face, hands and feet, appeal. Colour is measured, and where the judge and a measurement disagree, the measurement wins.
+8. **Repeat** until all four boxes pass and you say yes, the loop stalls, or time runs out. Solved parts are saved as recipes, and each run leaves a one-page summary the next run starts from.
 
 ## Measuring the sheet
 
@@ -60,14 +60,34 @@ Before any modelling, a script lays stations across the drawing and records wher
 
 ## The overlay check
 
-Every round, the model is rendered from the same views as the sheet and laid over it. Grey is where the two agree. Blue is model outside the drawing. Orange is drawing outside the model. Each view gets an overlap score, so a miss is a number and a place, not an opinion.
+Every round, the model is rendered from the same views as the sheet and laid over it. Blue is model outside the drawing. Orange is drawing outside the model. Each view and each part (head, hands, each limb) gets its own overlap score, so a miss is a number and a place, not an opinion.
 
 ## What you need
 
 - An agent that can run shell commands and start subagents (written for Claude Code; other agents that read `SKILL.md` files should work).
 - Blender, or Python with `pip install bpy`.
-- Python with Pillow and numpy.
+- Python with `pip install numpy pillow pygltflib trimesh scipy`, for the measuring script and the gate.
 - Optional: an image generation tool, for making the sheet and extra views. Without one, the agent hands you the prompts and waits.
+
+## The gate
+
+`skills/dazed-loop/gate/` holds the scripts that decide pass or fail. They read the exported `.glb` and the sheet, need no Blender, and run in about a second.
+
+| Box | Question | Checked by |
+|---|---|---|
+| Silhouette | Does the outline match the sheet? | `dazed_gate.py`: overlap per view and per part, height, feet, centring |
+| Topology | Is the mesh built cleanly? | `dazed_topology.py`: holes, slivers, poles, loops across each joint, UVs |
+| Deformation | Does it bend properly? | `dazed_deform.py`: test poses and every animation clip; stretch, joint volume, clipping, stray weights |
+| Looks | Does it look right? | The judge, plus colour measured by `dazed_looks.py` |
+
+Each box has to pass on its own. A great score in one never makes up for a fail in another.
+
+Two rules keep the numbers honest:
+
+- **Pass marks are locked at plan time.** The gate hashes its config, the sheet and its own scripts, and refuses to run if any of them changes. An agent that cannot reach a mark has to stop and show you. Only you can approve a new lock.
+- **Measurements overrule the judge.** `dazed_reconcile.py` drops a judge's outline complaint on a part that measures as passing, and rejects a "fixed" or "nothing changed" claim that the measured change contradicts.
+
+`gate/README.md` documents every check and config field. Check the scripts on your machine with `python skills/dazed-loop/gate/tests/test_gate.py` (and `test_card.py`, `test_looks.py`, `test_deform_topology.py`).
 
 ## The free kit
 
@@ -102,7 +122,9 @@ The skill's defaults suit a stylised, toon-shaded game character. Put your own r
 
 ## Credits
 
-The judge's scoring rubric and the stall rules are adapted from [achimala/dream-loop](https://github.com/achimala/dream-loop), MIT License, Copyright (c) 2026 Anshu Chimala.
+The stall rules, and the scored fresh-judge round the rubric grew from, are adapted from [achimala/dream-loop](https://github.com/achimala/dream-loop), MIT License, Copyright (c) 2026 Anshu Chimala.
+
+The mesh fingerprint, the bend test and the surface triage rule are ideas from [raydeStar/reference-asset-compiler](https://github.com/raydeStar/reference-asset-compiler), MIT License, Copyright (c) 2026 Ayric.
 
 ## License
 

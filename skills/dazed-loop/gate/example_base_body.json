@@ -1,0 +1,164 @@
+{
+ "_note": "topology and deform blocks for the game's base bodies (pelvis, thigh_r, A-pose clip, T-pose rest). Merge into a gate_config.json beside mesh/dims/silhouette/done. The base bodies face -Z (toes and eyes), so front is [0, 0, -1]. Poses were checked by eye in deform_poses.png: arms down, arms forward, elbows and knees bend the right way. Measured on one game's base_male.glb (Dec 2026): see README.md 'Calibration'.",
+ "topology": {
+  "joints": [
+   "upperarm_l",
+   "lowerarm_l",
+   "upperarm_r",
+   "lowerarm_r",
+   "thigh_l",
+   "calf_l",
+   "thigh_r",
+   "calf_r",
+   "neck_01",
+   "spine_02"
+  ],
+  "min_loops": 2.0,
+  "max_poles_6plus": 12,
+  "max_joint_poles": 2,
+  "max_uv_stretch_frac": 0.03
+ },
+ "deform": {
+  "front": [
+   0,
+   0,
+   -1
+  ],
+  "required_bones": [
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck_01",
+   "Head",
+   "upperarm_l",
+   "lowerarm_l",
+   "hand_l",
+   "upperarm_r",
+   "lowerarm_r",
+   "hand_r",
+   "thigh_l",
+   "calf_l",
+   "foot_l",
+   "thigh_r",
+   "calf_r",
+   "foot_r"
+  ],
+  "joints": [
+   "upperarm_l",
+   "lowerarm_l",
+   "upperarm_r",
+   "lowerarm_r",
+   "thigh_l",
+   "calf_l",
+   "thigh_r",
+   "calf_r"
+  ],
+  "clips": "all",
+  "clip_frames": 8,
+  "poses": [
+   {
+    "name": "arms_down_70",
+    "rot": {
+     "upperarm_l": [
+      [
+       0,
+       0,
+       1
+      ],
+      70
+     ],
+     "upperarm_r": [
+      [
+       0,
+       0,
+       1
+      ],
+      -70
+     ]
+    }
+   },
+   {
+    "name": "arms_fwd_90",
+    "rot": {
+     "upperarm_l": [
+      "hinge",
+      90
+     ],
+     "upperarm_r": [
+      "hinge",
+      90
+     ]
+    }
+   },
+   {
+    "name": "elbows_60",
+    "rot": {
+     "lowerarm_l": [
+      "hinge",
+      60
+     ],
+     "lowerarm_r": [
+      "hinge",
+      60
+     ]
+    }
+   },
+   {
+    "name": "knees_60",
+    "rot": {
+     "calf_l": [
+      "hinge",
+      -60
+     ],
+     "calf_r": [
+      "hinge",
+      -60
+     ]
+    }
+   },
+   {
+    "name": "hips_fwd_60",
+    "rot": {
+     "thigh_l": [
+      "hinge",
+      60
+     ],
+     "thigh_r": [
+      "hinge",
+      60
+     ]
+    }
+   },
+   {
+    "name": "twist_30",
+    "rot": {
+     "spine_02": [
+      [
+       0,
+       1,
+       0
+      ],
+      30
+     ],
+     "neck_01": [
+      [
+       0,
+       1,
+       0
+      ],
+      -25
+     ]
+    }
+   }
+  ],
+  "max_edge_strain_p99": 1.35,
+  "max_edge_strain": 4.0,
+  "min_joint_volume": 0.6,
+  "max_joint_volume": 1.25,
+  "max_flipped_frac": 0.01,
+  "max_clip_verts": 5,
+  "max_piece_clip_verts": 0,
+  "max_stray_verts": 0
+ }
+}

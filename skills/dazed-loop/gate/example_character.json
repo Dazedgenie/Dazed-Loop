@@ -1,0 +1,223 @@
+{
+ "mesh": {
+  "max_tris": 5000,
+  "require_closed": true,
+  "max_bodies": 1
+ },
+ "dims": {
+  "height_m": 1.8,
+  "height_tol_m": 0.02,
+  "ground_tol_m": 0.01,
+  "centre_tol_m": 0.02
+ },
+ "silhouette": {
+  "views": [
+   "front",
+   "left",
+   "back",
+   "right"
+  ],
+  "bg_threshold": 14,
+  "min_iou": {
+   "default": 0.92
+  },
+  "parts": {
+   "views": [
+    "front",
+    "left",
+    "back",
+    "right"
+   ],
+   "pad_frac": 0.15,
+   "pad_px": 6,
+   "min_iou": 0.85,
+   "list": [
+    {
+     "name": "head",
+     "bones": [
+      "Neck",
+      "Head"
+     ]
+    },
+    {
+     "name": "torso",
+     "bones": [
+      "Hips",
+      "Spine",
+      "Spine1",
+      "Spine2"
+     ]
+    },
+    {
+     "name": "l_arm",
+     "bones": [
+      "LeftShoulder",
+      "LeftArm",
+      "LeftForeArm"
+     ],
+     "views": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "name": "r_arm",
+     "bones": [
+      "RightShoulder",
+      "RightArm",
+      "RightForeArm"
+     ],
+     "views": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "name": "l_hand",
+     "bones": [
+      "LeftHand"
+     ],
+     "views": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "name": "r_hand",
+     "bones": [
+      "RightHand"
+     ],
+     "views": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "name": "l_leg",
+     "bones": [
+      "LeftUpLeg",
+      "LeftLeg"
+     ],
+     "views": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "name": "r_leg",
+     "bones": [
+      "RightUpLeg",
+      "RightLeg"
+     ],
+     "views": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "name": "feet",
+     "bones": [
+      "LeftFoot",
+      "LeftToeBase",
+      "RightFoot",
+      "RightToeBase"
+     ]
+    }
+   ]
+  }
+ },
+ "bend": {
+  "required_bones": [
+   "Hips",
+   "Spine",
+   "Neck",
+   "Head",
+   "LeftArm",
+   "LeftForeArm",
+   "LeftHand",
+   "RightArm",
+   "RightForeArm",
+   "RightHand",
+   "LeftUpLeg",
+   "LeftLeg",
+   "LeftFoot",
+   "RightUpLeg",
+   "RightLeg",
+   "RightFoot"
+  ],
+  "min_volume_ratio": 0.93,
+  "max_volume_ratio": 1.07,
+  "max_flipped_frac": 0.04,
+  "poses": [
+   {
+    "name": "arm_fwd_90",
+    "rot": {
+     "LeftArm": [
+      "hinge",
+      90
+     ]
+    }
+   },
+   {
+    "name": "arms_fwd_70",
+    "rot": {
+     "LeftArm": [
+      "hinge",
+      70
+     ],
+     "RightArm": [
+      "hinge",
+      70
+     ]
+    }
+   },
+   {
+    "name": "elbows_95",
+    "rot": {
+     "LeftForeArm": [
+      "hinge",
+      95
+     ],
+     "RightForeArm": [
+      "hinge",
+      95
+     ]
+    }
+   },
+   {
+    "name": "knees_90",
+    "rot": {
+     "LeftLeg": [
+      "hinge",
+      90
+     ],
+     "RightLeg": [
+      "hinge",
+      90
+     ]
+    }
+   },
+   {
+    "name": "twist_35",
+    "rot": {
+     "Spine1": [
+      [
+       0,
+       1,
+       0
+      ],
+      35
+     ],
+     "Neck": [
+      [
+       0,
+       1,
+       0
+      ],
+      -30
+     ]
+    }
+   }
+  ]
+ }
+}

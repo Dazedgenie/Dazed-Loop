@@ -1,6 +1,6 @@
 {
   "name": "dazed-loop",
-  "description": "Build a 3D character, body or prop in Blender to match a target sheet, with no generated mesh: measure the sheet, plan the build, build from the plan, then loop on overlay checks and a fresh judge.",
-  "version": "1.0.0",
+  "description": "Build a 3D character, body or prop in Blender to match a target sheet, with no generated mesh: measure the sheet, plan the build, build from the plan, then loop on a measured gate and a fresh judge.",
+  "version": "1.1.0",
   "license": "MIT"
 }
