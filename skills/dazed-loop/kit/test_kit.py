@@ -240,6 +240,86 @@ def check_gltf_keeps_hard_normals():
     assert ob.data.has_custom_normals, "custom normals lost through glTF"
 
 
+def _camera(kind='PERSP', yaw=0.0):
+    sc = bpy.context.scene
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type = kind
+    cam.rotation_euler = (math.radians(90), 0, math.radians(yaw))  # looks along +Y
+    cam.location = (0, -6, 0)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    sc.render.resolution_x, sc.render.resolution_y = 800, 600
+    return cam
+
+
+def check_frame_report_and_fit():
+    # A tall box seen from the front: the report finds the crop without a
+    # render, and fit_camera centres it at the asked fill, for both camera kinds.
+    for kind in ('PERSP', 'ORTHO'):
+        fresh()
+        box = cube("box", 1.0)
+        box.scale = (0.5, 0.5, 3.0)
+        box.location = (2.0, 0, 0)
+        cam = _camera(kind)
+        cam.data.ortho_scale = 3.0
+        rows = kit.frame_report([box], cam)
+        assert rows[0]["cropped"], (kind, rows[0])
+        assert rows[-1]["name"] == "ALL"
+        res = kit.fit_camera([box], cam, fill=0.8)
+        assert res["in_frame"] and not res["cropped"], (kind, res)
+        x0, y0, x1, y1 = res["pixels"]
+        assert abs((y1 - y0) / 600 - 0.8) < 0.02, (kind, res)   # tall side fills 80%
+        assert abs((x0 + x1) / 2 - 400) < 2 and abs((y0 + y1) / 2 - 300) < 2, (kind, res)
+        exact = kit.frame_report([box], cam, exact=True)[0]
+        assert exact["pixels"] == res["pixels"] or exact["frame_coverage"] <= res["frame_coverage"] + 1e-6
+
+
+def check_fingerprint():
+    fresh()
+    a = cube("a")
+    f0 = kit.fingerprint(a)
+    assert f0 == kit.fingerprint(a)
+    a.data.vertices[0].co.x += 0.001
+    assert kit.fingerprint(a) != f0
+
+
+def check_round_step():
+    import json
+    out = tempfile.mkdtemp()
+    fresh()
+    with kit.round_step(out, 1, rationale="first", preview_kwargs={"size": 64, "samples": 1,
+                        "views": (("front", 0),)}) as rs:
+        cube("body")
+        with open(rs.path("notes.txt"), "w") as f:
+            f.write("hi")
+    r1 = os.path.join(out, "round_1")
+    for n in ("model.blend", "model.glb", "preview_front.png", "notes.txt"):
+        assert os.path.isfile(os.path.join(r1, n)), n
+    assert "_preview_cam" not in bpy.data.objects and bpy.context.scene.camera is None
+    # an existing round is never overwritten
+    try:
+        with kit.round_step(out, 1):
+            pass
+        raise AssertionError("round 1 was overwritten")
+    except FileExistsError:
+        pass
+    # a failed build publishes nothing and leaves round 1 alone
+    try:
+        with kit.round_step(out, 2, rationale="broken", preview=False) as rs:
+            with open(rs.path("half.txt"), "w") as f:
+                f.write("x")
+            raise ValueError("boom")
+    except ValueError:
+        pass
+    assert not os.path.exists(os.path.join(out, "round_2"))
+    assert not any(n.startswith(".round_2") for n in os.listdir(out))
+    assert os.path.isfile(os.path.join(r1, "model.glb"))
+    log = [json.loads(l) for l in open(os.path.join(out, "rounds.jsonl"))]
+    assert [e["ok"] for e in log] == [True, False], log
+    assert log[0]["tris"] == 12 and log[0]["meshes"]["body"]["fingerprint"]
+    assert log[1]["error"] == "ValueError: boom"
+
+
 CHECKS = [v for k, v in sorted(globals().items()) if k.startswith("check_")]
 
 

@@ -21,6 +21,10 @@ What it covers, by the four acceptance boxes:
 - deformation: `rigid_bind` for plates and mech parts, `weight_report` finds
   the unweighted vertices Blender's automatic weights leave behind,
   `rigify_human` makes a Rigify rig headless.
+- every round: `round_step` wraps a round's build so its .blend copy, .glb,
+  previews and `rounds.jsonl` line appear together or not at all (an old round
+  is never overwritten), `fingerprint` hashes a mesh, and `frame_report` /
+  `fit_camera` check and fix a camera's framing without rendering.
 
 Blender 4.1 removed `mesh.use_auto_smooth` and `auto_smooth_angle`. A script
 that sets them behind `hasattr` silently does nothing on 4.1+, and every face
@@ -468,3 +472,287 @@ def flow_smooth(ob, target, iters=80):
     return {"wobble": [round(first["E_curve_hf"], 6), round(last["E_curve_hf"], 6)],
             "sj_min": [round(first["sj_min"], 3), round(last["sj_min"], 3)]}
 
+
+
+# ------------------------------------------------------- cameras, no render
+# Measure what a camera sees before spending a render on it (idea from
+# anomalyco/baku's camera.project / camera.fit).
+
+def _points(ob, exact):
+    if exact and ob.type == 'MESH':
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        mw = ob.matrix_world
+        pts = [mw @ v.co for v in me.vertices]
+        ev.to_mesh_clear()
+        return pts
+    from mathutils import Vector
+    return [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+
+
+def frame_report(objects, camera=None, exact=False, scene=None):
+    """Where each object lands in `camera`'s frame, without rendering.
+
+    `objects` are objects or names. Bounding-box corners by default (a looser
+    box); `exact=True` uses the evaluated mesh's own vertices. Each row has
+    `in_frame`, `pixels` [x0, y0, x1, y1] from the top left at the scene's
+    render size, `frame_coverage` (share of the frame its box covers, clipped
+    to the frame), `cropped` (the frame edges it crosses) and `behind` (some
+    of it is behind the camera). The last row, "ALL", is every object together.
+    """
+    from bpy_extras.object_utils import world_to_camera_view
+    scene = scene or bpy.context.scene
+    camera = camera or scene.camera
+    if isinstance(camera, str):
+        camera = bpy.data.objects[camera]
+    bpy.context.view_layer.update()
+    r = scene.render
+    w = r.resolution_x * r.resolution_percentage / 100
+    h = r.resolution_y * r.resolution_percentage / 100
+    obs = [bpy.data.objects[o] if isinstance(o, str) else o for o in objects]
+
+    def row(name, pts):
+        ndc = [world_to_camera_view(scene, camera, p) for p in pts]
+        front = [c for c in ndc if c.z > 0]
+        res = {"name": name, "behind": len(front) < len(ndc)}
+        if not front:
+            res.update(in_frame=False, pixels=None, frame_coverage=0.0, cropped=[])
+            return res
+        x0 = min(c.x for c in front); x1 = max(c.x for c in front)
+        y0 = min(c.y for c in front); y1 = max(c.y for c in front)
+        cropped = [e for e, hit in (("left", x0 < 0), ("right", x1 > 1),
+                                    ("bottom", y0 < 0), ("top", y1 > 1)) if hit]
+        cx = max(0.0, min(1.0, x1) - max(0.0, x0))
+        cy = max(0.0, min(1.0, y1) - max(0.0, y0))
+        res.update(in_frame=cx > 0 and cy > 0,
+                   pixels=[round(x0 * w, 1), round((1 - y1) * h, 1),
+                           round(x1 * w, 1), round((1 - y0) * h, 1)],
+                   frame_coverage=round(cx * cy, 4), cropped=cropped)
+        return res
+
+    rows, every = [], []
+    for ob in obs:
+        pts = _points(ob, exact)
+        every += pts
+        rows.append(row(ob.name, pts))
+    rows.append(row("ALL", every))
+    return rows
+
+
+def fit_camera(objects, camera=None, fill=0.8, exact=False, scene=None):
+    """Move `camera` along its own view direction (orthographic: also set its
+    scale) so `objects` are centred and their larger side fills `fill` of the
+    frame. The camera's rotation is kept, so aim it first. Returns the new
+    frame_report row for all objects."""
+    from mathutils import Vector
+    scene = scene or bpy.context.scene
+    camera = camera or scene.camera
+    if isinstance(camera, str):
+        camera = bpy.data.objects[camera]
+    obs = [bpy.data.objects[o] if isinstance(o, str) else o for o in objects]
+    pts = [p for ob in obs for p in _points(ob, exact)]
+    bpy.context.view_layer.update()
+    rot = camera.matrix_world.to_3x3().normalized()
+    right, up, back = rot.col[0], rot.col[1], rot.col[2]
+    r = scene.render
+    aspect = (r.resolution_x * r.pixel_aspect_x) / max(1e-9, r.resolution_y * r.pixel_aspect_y)
+    cam = camera.data
+    # camera space extents around the box centre
+    xs = [p.dot(right) for p in pts]; ys = [p.dot(up) for p in pts]; zs = [p.dot(back) for p in pts]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    half_w, half_h = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+    if cam.type == 'ORTHO':
+        # ortho_scale spans the larger render side
+        need_w = 2 * half_w / fill
+        need_h = 2 * half_h / fill
+        cam.ortho_scale = max(need_w, need_h * aspect) if aspect >= 1 else max(need_w / aspect, need_h)
+        depth = max(zs) + max(half_w, half_h) * 4 + cam.clip_start
+        camera.location = right * cx + up * cy + back * depth
+        cam.clip_end = max(cam.clip_end, depth - min(zs) + 1)
+    else:
+        # fov of the larger side; half-angle tangents for each side
+        sensor = cam.sensor_width if cam.sensor_fit in ('AUTO', 'HORIZONTAL') or aspect >= 1 else cam.sensor_height
+        tan_big = sensor / (2 * cam.lens)
+        tan_x, tan_y = (tan_big, tan_big / aspect) if aspect >= 1 else (tan_big * aspect, tan_big)
+        dist = 0.0
+        for p in pts:  # each point must sit inside the fill box
+            dx, dy, dz = abs(p.dot(right) - cx), abs(p.dot(up) - cy), p.dot(back)
+            dist = max(dist, dz + dx / (tan_x * fill), dz + dy / (tan_y * fill))
+        camera.location = right * cx + up * cy + back * dist
+        cam.clip_end = max(cam.clip_end, dist - min(zs) + 1)
+    bpy.context.view_layer.update()
+    return frame_report(obs, camera, exact=exact, scene=scene)[-1]
+
+
+# ------------------------------------------------------------ round steps
+# One call per round: save a fresh .blend copy, export the .glb, render a
+# quick preview and add a line to the round log, and publish none of it if
+# the build fails (idea from anomalyco/baku's script.run `post` and rollback).
+
+def fingerprint(ob):
+    """A short hash of a mesh's vertex positions (to 0.01 mm) and face order:
+    the mesh fingerprint the house rules ask for."""
+    import hashlib, array
+    me = ob.data
+    co = array.array('f', [0.0]) * (len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    loops = array.array('i', [0]) * len(me.loops)
+    me.loops.foreach_get("vertex_index", loops)
+    h = hashlib.sha256()
+    h.update(array.array('i', (round(c * 1e5) for c in co)).tobytes())
+    h.update(loops.tobytes())
+    return h.hexdigest()[:16]
+
+
+def _tris(ob):
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+def preview_views(path_stem, objects=None, size=512, engine='CYCLES', samples=8,
+                  views=(("front", 0), ("side", 90), ("back", 180), ("three_quarter", 45))):
+    """Render orthographic previews of `objects` (default: every mesh) from
+    each (name, yaw in degrees) with a fitted camera and a plain sun, then
+    remove the camera and light and put the render settings back. Front looks
+    along +Y (the model faces -Y). Returns the image paths."""
+    from mathutils import Euler
+    sc = bpy.context.scene
+    obs = objects or [o for o in sc.objects if o.type == 'MESH' and o.visible_get()]
+    r = sc.render
+    keep = (r.engine, r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath,
+            sc.camera, r.film_transparent)
+    keep_samples = sc.cycles.samples if hasattr(sc, "cycles") else None
+    cam = bpy.data.objects.new("_preview_cam", bpy.data.cameras.new("_preview_cam"))
+    cam.data.type = 'ORTHO'
+    sun = bpy.data.objects.new("_preview_sun", bpy.data.lights.new("_preview_sun", 'SUN'))
+    sun.data.energy = 3.0
+    sun.rotation_euler = Euler((math.radians(50), 0, math.radians(30)))
+    sc.collection.objects.link(cam); sc.collection.objects.link(sun)
+    made_world = sc.world is None
+    if made_world:
+        sc.world = bpy.data.worlds.new("_preview_world")
+        sc.world.color = (0.4, 0.4, 0.4)
+    out = []
+    try:
+        r.engine = engine
+        if engine == 'CYCLES':
+            sc.cycles.samples = samples
+            sc.cycles.device = 'CPU'
+        r.resolution_x = r.resolution_y = size
+        r.resolution_percentage = 100
+        r.film_transparent = False
+        sc.camera = cam
+        for name, yaw in views:
+            cam.rotation_euler = Euler((math.radians(90), 0, math.radians(yaw)))
+            fit_camera(obs, cam, fill=0.85)
+            r.filepath = f"{path_stem}_{name}.png"
+            bpy.ops.render.render(write_still=True)
+            out.append(r.filepath)
+    finally:
+        (r.engine, r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath,
+         sc.camera, r.film_transparent) = keep
+        if keep_samples is not None:
+            sc.cycles.samples = keep_samples
+        bpy.data.objects.remove(cam); bpy.data.objects.remove(sun)
+        if made_world:
+            bpy.data.worlds.remove(sc.world)
+    return out
+
+
+class round_step:
+    """Wrap one round's build so its outputs appear all at once or not at all.
+
+        with kit.round_step(".model-loop", 3, rationale="thicker shins") as rs:
+            build()                       # the builder's code
+            rs.path("notes.json")         # put any extra file of the round here
+
+    On success it saves `round_3/model.blend` (a copy), exports
+    `round_3/model.glb`, renders `round_3/preview_<view>.png`, then moves the
+    whole folder into place in one rename and adds a line to `rounds.jsonl`
+    (round, rationale, files, triangles and fingerprint per mesh, seconds).
+    A round folder that already exists is refused: use a new round number, so
+    an old round is never overwritten. If the build raises, the half-made
+    folder is deleted, the last good round is untouched, a failed line is
+    logged, and the error is raised again. Pass `preview=False`,
+    `glb=False` or `blend=False` to skip a step; `glb_kwargs` go to the glTF
+    exporter.
+    """
+
+    def __init__(self, out_dir, round_n, rationale="", log="rounds.jsonl", blend=True,
+                 glb=True, preview=True, preview_kwargs=None, glb_kwargs=None):
+        self.out_dir = os.path.abspath(out_dir)
+        self.round_n = round_n
+        self.rationale = rationale
+        self.log = os.path.join(self.out_dir, log)
+        self.final = os.path.join(self.out_dir, f"round_{round_n}")
+        self.tmp = os.path.join(self.out_dir, f".round_{round_n}.partial")
+        self.blend, self.glb, self.preview = blend, glb, preview
+        self.preview_kwargs = preview_kwargs or {}
+        self.glb_kwargs = glb_kwargs or {}
+        self.entry = None
+
+    def path(self, name):
+        """Where to write an extra file of this round (published with it)."""
+        p = os.path.join(self.tmp, name)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        return p
+
+    def __enter__(self):
+        import shutil, time
+        if os.path.exists(self.final):
+            raise FileExistsError(f"{self.final} exists: use a new round number")
+        os.makedirs(self.out_dir, exist_ok=True)
+        if os.path.exists(self.tmp):
+            shutil.rmtree(self.tmp)  # left by a crashed run
+        os.makedirs(self.tmp)
+        self.t0 = time.perf_counter()
+        return self
+
+    def _write_log(self, entry):
+        import json
+        with open(self.log, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
+        self.entry = entry
+
+    def __exit__(self, kind, err, tb):
+        import shutil, time, datetime
+        entry = {"round": self.round_n, "rationale": self.rationale,
+                 "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                 "blender": bpy.app.version_string}
+        post_error = None
+        if kind is None:
+            try:
+                self._publish(entry)
+            except Exception as e:  # a failed save, export or preview fails the round too
+                post_error = e
+            else:
+                entry["ok"] = True
+                entry["seconds"] = round(time.perf_counter() - self.t0, 2)
+                self._write_log(entry)
+                return False
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        bad = post_error or err
+        entry.update(ok=False, error=f"{type(bad).__name__}: {bad}",
+                     seconds=round(time.perf_counter() - self.t0, 2))
+        entry.pop("meshes", None); entry.pop("tris", None)
+        self._write_log(entry)
+        if post_error is not None:
+            raise post_error
+        return False  # the build's own error carries on up
+
+    def _publish(self, entry):
+        meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+        if self.blend:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(self.tmp, "model.blend"), copy=True)
+        if self.glb:
+            bpy.ops.export_scene.gltf(filepath=os.path.join(self.tmp, "model.glb"),
+                                      export_format='GLB', **self.glb_kwargs)
+        if self.preview and meshes:
+            preview_views(os.path.join(self.tmp, "preview"), **self.preview_kwargs)
+        entry["meshes"] = {o.name: {"tris": _tris(o), "fingerprint": fingerprint(o)} for o in meshes}
+        entry["tris"] = sum(m["tris"] for m in entry["meshes"].values())
+        files = []
+        for root, _, names in os.walk(self.tmp):
+            files += [os.path.relpath(os.path.join(root, n), self.tmp) for n in names]
+        os.replace(self.tmp, self.final)
+        entry["files"] = sorted(os.path.join(self.final, f) for f in files)
