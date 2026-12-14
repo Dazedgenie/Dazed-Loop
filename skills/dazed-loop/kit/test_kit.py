@@ -196,6 +196,32 @@ def check_remesh_chain_voxel_path():
     assert res["quads"] > 0.9 and manifold(a), res
 
 
+def check_flow_smooth():
+    # QuadriFlow's lines wobble; flow_smooth straightens them and keeps the
+    # vertices on the original surface without changing connections.
+    fresh()
+    a = sphere("blob", r=1.0, segs=48, rings=24)
+    bmesh_tri = bmesh.new()
+    bmesh_tri.from_mesh(a.data)
+    bmesh.ops.triangulate(bmesh_tri, faces=bmesh_tri.faces)
+    bmesh_tri.to_mesh(a.data)
+    bmesh_tri.free()
+    res = kit.remesh_chain(a, target_faces=2000, smooth=False)
+    edges = sorted(tuple(sorted(e.vertices)) for e in a.data.edges)
+    src = sphere("src", r=1.0, segs=96, rings=48)
+    out = kit.flow_smooth(a, src)
+    assert out["wobble"][1] <= out["wobble"][0], out
+    assert sorted(tuple(sorted(e.vertices)) for e in a.data.edges) == edges, "connections changed"
+    radii = [v.co.length for v in a.data.vertices]
+    assert max(abs(r - 1.0) for r in radii) < 0.02, (min(radii), max(radii))
+    assert "src" in bpy.data.objects and len(bpy.data.objects) == 2
+    fresh()
+    b = sphere("blob", r=1.0, segs=48, rings=24)
+    res = kit.remesh_chain(b, target_faces=2000)
+    assert "smooth" in res and res["quads"] > 0.9, res
+    assert len(bpy.data.objects) == 1, [o.name for o in bpy.data.objects]
+
+
 def check_rigify_headless():
     fresh()
     meta, rig = kit.rigify_human()
