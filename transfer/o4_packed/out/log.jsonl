@@ -1,3 +1,6 @@
 {"tag": "full", "seed": 1, "megapixels": 1.0, "size": [1792, 1888], "seconds": 86.4, "peak_vram_mib": 13931, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed_paint_full_s1.png"}
 {"tag": "full", "seed": 2, "megapixels": 1.0, "size": [1792, 1888], "seconds": 62.7, "peak_vram_mib": 14251, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed_paint_full_s2.png"}
 {"tag": "full", "seed": 1, "megapixels": 2.0, "size": [1792, 1888], "seconds": 129.4, "peak_vram_mib": 15858, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed_paint_full_s1_mp2.png"}
+{"tag": "s75", "seed": 1, "denoise": 0.8, "refs": "design", "size": [1344, 1408], "seconds": 42.3, "peak_vram_mib": 12590, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed2_s75_s1_d0.8_design.png"}
+{"tag": "s75", "seed": 1, "denoise": 0.9, "refs": "design", "size": [1344, 1408], "seconds": 32.0, "peak_vram_mib": 12544, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed2_s75_s1_d0.9_design.png"}
+{"tag": "full", "seed": 1, "denoise": 0.9, "refs": "design", "size": [1792, 1888], "seconds": 50.1, "peak_vram_mib": 13003, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed2_full_s1_d0.9_design.png"}
