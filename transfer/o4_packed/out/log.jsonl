@@ -1,0 +1,3 @@
+{"tag": "full", "seed": 1, "megapixels": 1.0, "size": [1792, 1888], "seconds": 86.4, "peak_vram_mib": 13931, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed_paint_full_s1.png"}
+{"tag": "full", "seed": 2, "megapixels": 1.0, "size": [1792, 1888], "seconds": 62.7, "peak_vram_mib": 14251, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed_paint_full_s2.png"}
+{"tag": "full", "seed": 1, "megapixels": 2.0, "size": [1792, 1888], "seconds": 129.4, "peak_vram_mib": 15858, "out": "D:\\ComfyUI_windows_portable\\_mesh_paint\\o4_packed\\out\\packed_paint_full_s1_mp2.png"}
