@@ -1,0 +1,375 @@
+{
+ "method": "same as 2026-12-06 body job: img2img, clay VAE-encoded as init latent, denoise 0.8, refs = clay + design flattened on mid-grey (ReferenceMultiLatent); only the clay pictures changed (flat-lit, transfer/flat_clay/in)",
+ "model": "flux3-image-klein-int8-convrot, qwen3vl_4b_int8_convrot, flux2-vae; 16 steps euler/simple cfg 1, 1024x1024",
+ "pass_rule": "silhouette IoU >= 0.93 (check.py unchanged: clay mask tol 1, painted mask tol 14)",
+ "result": "12/12 pass first try, no second seed needed",
+ "views": {
+  "front": {
+   "seed": 1,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9816,
+   "edge_agree": 0.8363,
+   "pass": true,
+   "seconds": 68.1,
+   "peak_vram_mib": 11811,
+   "old_job": {
+    "iou": 0.9565,
+    "edge_agree": 0.7553
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 72.7,
+     "blue_lum": 80.6,
+     "blue_sat": 122.4,
+     "blue_frac": 0.366
+    },
+    "new": {
+     "body_lum": 74.4,
+     "blue_lum": 80.3,
+     "blue_sat": 122.9,
+     "blue_frac": 0.4
+    }
+   }
+  },
+  "front_right": {
+   "seed": 1,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9861,
+   "edge_agree": 0.9764,
+   "pass": true,
+   "seconds": 23.9,
+   "peak_vram_mib": 11843,
+   "old_job": {
+    "iou": 0.9853,
+    "edge_agree": 0.9807
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 83.6,
+     "blue_lum": 87.8,
+     "blue_sat": 140.6,
+     "blue_frac": 0.446
+    },
+    "new": {
+     "body_lum": 77.7,
+     "blue_lum": 78.2,
+     "blue_sat": 143.2,
+     "blue_frac": 0.473
+    }
+   }
+  },
+  "left": {
+   "seed": 2,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9805,
+   "edge_agree": 0.9864,
+   "pass": true,
+   "seconds": 24.0,
+   "peak_vram_mib": 11843,
+   "old_job": {
+    "iou": 0.9528,
+    "edge_agree": 0.9691
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 86.8,
+     "blue_lum": 83.9,
+     "blue_sat": 139.7,
+     "blue_frac": 0.425
+    },
+    "new": {
+     "body_lum": 83.3,
+     "blue_lum": 81.3,
+     "blue_sat": 141.2,
+     "blue_frac": 0.47
+    }
+   }
+  },
+  "back_right": {
+   "seed": 1,
+   "prompt": "prompt_rear.txt",
+   "iou": 0.9862,
+   "edge_agree": 0.9883,
+   "pass": true,
+   "seconds": 25.0,
+   "peak_vram_mib": 11853,
+   "old_job": {
+    "iou": 0.9709,
+    "edge_agree": 0.968
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 88.6,
+     "blue_lum": 86.2,
+     "blue_sat": 131.5,
+     "blue_frac": 0.413
+    },
+    "new": {
+     "body_lum": 82.9,
+     "blue_lum": 77.4,
+     "blue_sat": 135.8,
+     "blue_frac": 0.415
+    }
+   },
+   "head_cyan_px": 0,
+   "all_cyan_px": 41
+  },
+  "back": {
+   "seed": 1,
+   "prompt": "prompt_rear.txt",
+   "iou": 0.9843,
+   "edge_agree": 0.9744,
+   "pass": true,
+   "seconds": 24.0,
+   "peak_vram_mib": 11853,
+   "old_job": {
+    "iou": 0.9651,
+    "edge_agree": 0.9602
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 80.3,
+     "blue_lum": 83.3,
+     "blue_sat": 118.5,
+     "blue_frac": 0.543
+    },
+    "new": {
+     "body_lum": 76.7,
+     "blue_lum": 79.6,
+     "blue_sat": 114.6,
+     "blue_frac": 0.501
+    }
+   },
+   "head_cyan_px": 0,
+   "all_cyan_px": 67
+  },
+  "back_left": {
+   "seed": 1,
+   "prompt": "prompt_rear.txt",
+   "iou": 0.9876,
+   "edge_agree": 0.9785,
+   "pass": true,
+   "seconds": 24.0,
+   "peak_vram_mib": 11853,
+   "old_job": {
+    "iou": 0.98,
+    "edge_agree": 0.9661
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 81.7,
+     "blue_lum": 80.8,
+     "blue_sat": 127.9,
+     "blue_frac": 0.422
+    },
+    "new": {
+     "body_lum": 82.5,
+     "blue_lum": 77.6,
+     "blue_sat": 125.5,
+     "blue_frac": 0.482
+    }
+   },
+   "head_cyan_px": 0,
+   "all_cyan_px": 0
+  },
+  "right": {
+   "seed": 2,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9881,
+   "edge_agree": 0.989,
+   "pass": true,
+   "seconds": 24.4,
+   "peak_vram_mib": 11845,
+   "old_job": {
+    "iou": 0.9795,
+    "edge_agree": 0.964
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 89.0,
+     "blue_lum": 92.7,
+     "blue_sat": 124.9,
+     "blue_frac": 0.433
+    },
+    "new": {
+     "body_lum": 84.5,
+     "blue_lum": 83.0,
+     "blue_sat": 129.0,
+     "blue_frac": 0.484
+    }
+   }
+  },
+  "front_left": {
+   "seed": 2,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9853,
+   "edge_agree": 0.9824,
+   "pass": true,
+   "seconds": 23.9,
+   "peak_vram_mib": 11845,
+   "old_job": {
+    "iou": 0.9773,
+    "edge_agree": 0.9612
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 90.5,
+     "blue_lum": 85.9,
+     "blue_sat": 132.8,
+     "blue_frac": 0.475
+    },
+    "new": {
+     "body_lum": 82.3,
+     "blue_lum": 77.2,
+     "blue_sat": 135.5,
+     "blue_frac": 0.506
+    }
+   }
+  },
+  "top_front": {
+   "seed": 1,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9825,
+   "edge_agree": 0.9379,
+   "pass": true,
+   "seconds": 23.9,
+   "peak_vram_mib": 11845,
+   "old_job": {
+    "iou": 0.9696,
+    "edge_agree": 0.9463
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 86.2,
+     "blue_lum": 86.4,
+     "blue_sat": 137.0,
+     "blue_frac": 0.338
+    },
+    "new": {
+     "body_lum": 79.2,
+     "blue_lum": 78.0,
+     "blue_sat": 133.6,
+     "blue_frac": 0.407
+    }
+   }
+  },
+  "top_back": {
+   "seed": 1,
+   "prompt": "prompt_rear.txt",
+   "iou": 0.9756,
+   "edge_agree": 0.975,
+   "pass": true,
+   "seconds": 24.6,
+   "peak_vram_mib": 11853,
+   "old_job": {
+    "iou": 0.9453,
+    "edge_agree": 0.9643
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 90.5,
+     "blue_lum": 82.4,
+     "blue_sat": 134.5,
+     "blue_frac": 0.452
+    },
+    "new": {
+     "body_lum": 83.0,
+     "blue_lum": 78.8,
+     "blue_sat": 134.0,
+     "blue_frac": 0.503
+    }
+   },
+   "head_cyan_px": 0,
+   "all_cyan_px": 583
+  },
+  "under_front": {
+   "seed": 2,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9809,
+   "edge_agree": 0.9425,
+   "pass": true,
+   "seconds": 24.4,
+   "peak_vram_mib": 11845,
+   "old_job": {
+    "iou": 0.9775,
+    "edge_agree": 0.977
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 82.5,
+     "blue_lum": 77.2,
+     "blue_sat": 136.9,
+     "blue_frac": 0.547
+    },
+    "new": {
+     "body_lum": 82.7,
+     "blue_lum": 78.6,
+     "blue_sat": 134.6,
+     "blue_frac": 0.534
+    }
+   }
+  },
+  "under_back": {
+   "seed": 2,
+   "prompt": "prompt_a.txt",
+   "iou": 0.9812,
+   "edge_agree": 0.9627,
+   "pass": true,
+   "seconds": 24.1,
+   "peak_vram_mib": 11845,
+   "old_job": {
+    "iou": 0.9773,
+    "edge_agree": 0.9842
+   },
+   "brightness": {
+    "old": {
+     "body_lum": 90.0,
+     "blue_lum": 84.0,
+     "blue_sat": 131.3,
+     "blue_frac": 0.36
+    },
+    "new": {
+     "body_lum": 89.2,
+     "blue_lum": 86.4,
+     "blue_sat": 127.9,
+     "blue_frac": 0.388
+    }
+   },
+   "head_cyan_px": 242,
+   "all_cyan_px": 292
+  }
+ },
+ "brightness_spread_across_12_views": {
+  "body_lum_old": {
+   "mean": 85.2,
+   "std": 5.09,
+   "range": 17.8
+  },
+  "body_lum_new": {
+   "mean": 81.5,
+   "std": 3.79,
+   "range": 14.8
+  },
+  "blue_lum_old": {
+   "mean": 84.3,
+   "std": 3.81,
+   "range": 15.5
+  },
+  "blue_lum_new": {
+   "mean": 79.7,
+   "std": 2.61,
+   "range": 9.2
+  },
+  "blue_sat_old": {
+   "mean": 131.5,
+   "std": 6.64,
+   "range": 22.1
+  },
+  "blue_sat_new": {
+   "mean": 131.5,
+   "std": 7.64,
+   "range": 28.6
+  }
+ },
+ "brightness_note": "lum = Rec.601 luma of painted pixels inside the clay silhouette; blue = pixels with B > R+25 and B > G+10; sat = HSV saturation (0-255) of blue pixels"
+}
