@@ -198,6 +198,8 @@ The five judged categories add up to 8. The measured colour score out of 2 makes
 
 After the judge, the main session runs `gate/dazed_reconcile.py` on `verdict.json`, `gate_report.json`, `looks_report.json` and the last round's `verdict.json`. It overrules "nothing changed" and "fixed" claims that the measured change contradicts, drops outline gaps on parts whose gate crops pass and colour gaps where colours measure as matching, and puts in the measured colour score. Its `verdict_final.md` is what the builder gets and what the user sees. Report how many claims it overruled each round. For a `changed_still_there` flag, send one narrow look (that crop, that question). For a `repeat_suspected` flag, rerun the judge fresh before acting.
 
+**Marks on the model (optional).** When the `judge-snag-marks` skill and the snagtag Blender add-on are both available, follow that skill here: the judge circles each gap on its pictures, and the circles go onto the model as snags the builder can look at from any side and close. Without them, the words alone are the handoff.
+
 Use the cheapest judge that answers the question. A round that only fixed gate failures goes back through the gate, not the judge. When the builder needs eyes on one thing (a seam, a colour), it may ask for a narrow look: one crop and one question, at low effort, instead of a full judge run. Scale pictures for the judge to 1024 pixels on the long edge.
 
 **Round 1 only**, also give the judge the traps from the lessons book that match this kind of asset, as things to look for. Later judges get nothing from the lessons book, so they stay fresh.

@@ -12,6 +12,48 @@ It is for people who **cannot generate a mesh**: no image-to-3D model on your ma
 
 Everything below was built by script with this loop. No mesh was generated.
 
+### Newest: one-hour test runs
+
+Three runs with a one-hour limit each, December 2026. The done mark is 8 out of 10 and **none of them reached it**. They show what one hour gets you, not the ceiling.
+
+| Run | Planner | Builder | Judge | Judged rounds | Best score | Triangles |
+|---|---|---|---|---|---|---|
+| Owl A | Opus 5.5 high | Sonnet 5.5 high | Codex Astra 6.2 medium | 8 | 6.22 | 16,148 |
+| Owl B | Opus 5.6 high | Sonnet 5.6 high | Codex Astra 6.2 medium | 5 | 6.94 (final round 6.93) | 19,652 |
+| Deckhand | Opus 5.6 high | Sonnet 5.6 extra high | Opus 5.6 high | 3 | 5.47 | 29,570 |
+
+The deckhand had a different judge, so her score can't be compared with the owls'.
+
+#### Two owls from one sheet
+
+The same drawing given to two sets of models.
+
+![The owl target sheet, the Opus 5.5 owl and the Opus 5.6 owl, each from the front, side, back and three-quarter view](examples/owls.jpg)
+
+The 5.6 owl came out ahead, mostly in its form (feathers, hooked beak, separate tail) and feet; colour was level. It is one run each and not a clean race. The 5.5 run lost about 8 minutes to a broken judge call and did its setup inside the hour, and the 5.6 run split its builder in two. Both still have startled eyes, ear tufts that read as one spike, and rough toes.
+
+#### Deckhand
+
+The approved sheet, then rounds 1, 2 and 3.
+
+![The deckhand's target sheet and her three rounds, each from four views](examples/deckhand.jpg)
+
+After the hour she got a new 63-bone skeleton and a walk, also by script.
+
+![The rigged deckhand walking on the spot](examples/deckhand-walk.gif)
+
+Her weakest part is the hair: about 40 curls on 5,300 triangles come out as angular ropes. The bend check also still fails where her clothes touch in the walk.
+
+*The walk uses motion capture. The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217.*
+
+#### What these runs taught us
+
+- **Project the sheet's own pixels onto the finished mesh** from the front, side and back when the sheet is clean and flat-lit. When the deckhand's painter swapped them for invented stitching, measured colour fell from 1.25 to 1.00 out of 2; putting them back brought it to 1.22.
+- **Take overlapping parts out of a view before projecting it.** A wing left in the front and side pictures lands twice on the breast.
+- **Paint eyes by direction on the eyeball.** A flat front picture turns into stripes from the side.
+- **Shape and paint can be built side by side** if the object names are fixed first. Owl B's first round took under 12 minutes that way.
+- **Later rounds can go backwards.** Owl A peaked at round 4 and its next five rounds scored lower, so keep the best round, not the last.
+
 ### Giant octopus
 
 The target sheet on top, then round 8 beside the final round from four cameras.
@@ -89,6 +131,16 @@ Two rules keep the numbers honest:
 
 `gate/README.md` documents every check and config field. Check the scripts on your machine with `python skills/dazed-loop/gate/tests/test_gate.py` (and `test_card.py`, `test_looks.py`, `test_deform_topology.py`).
 
+## The judge's marks on the model (optional)
+
+`skills/judge-snag-marks/` is a second, smaller skill that adds a step after the judge. The judge circles each gap on its pictures, and `snag_marks.py` puts the circles on the model in 3D as [snagtag](https://github.com/hurfy/snagtag) snags. The builder can look at each one from any side, and closes it when it is fixed.
+
+It needs Blender 5.1 or newer and the snagtag add-on, which is hurfy's work under GPL-3.0 and is installed separately. The loop runs fine without it.
+
+It is **not proven yet**. In our two test rounds marks helped once and hurt once, and the judges missing faults was the bigger problem. The numbers are in [its SKILL.md](skills/judge-snag-marks/SKILL.md).
+
+Check it with `python skills/judge-snag-marks/tests/test_snag_marks.py --snagtag <snagtag clone>/src` (needs `pip install "bpy>=5.1"`).
+
 ## The free kit
 
 `skills/dazed-loop/kit/dazed_kit.py` is a small library the builder calls from its Blender scripts. It uses only Blender's own features (no paid add-ons) and every function runs in background mode:
@@ -104,7 +156,7 @@ Check it on your Blender with `blender -b --factory-startup -P skills/dazed-loop
 
 ## Install
 
-Copy the `skills/dazed-loop` folder into your skills folder, for example `~/.claude/skills/dazed-loop` for Claude Code. The repository is also laid out as a Claude Code plugin.
+Copy the `skills/dazed-loop` folder into your skills folder, for example `~/.claude/skills/dazed-loop` for Claude Code. Copy `skills/judge-snag-marks` too if you want the judge's marks. The repository is also laid out as a Claude Code plugin.
 
 Then ask for it by name:
 
@@ -125,6 +177,8 @@ The skill's defaults suit a stylised, toon-shaded game character. Put your own r
 The stall rules, and the scored fresh-judge round the rubric grew from, are adapted from [achimala/dream-loop](https://github.com/achimala/dream-loop), MIT License, Copyright (c) 2026 Anshu Chimala.
 
 The mesh fingerprint, the bend test and the surface triage rule are ideas from [raydeStar/reference-asset-compiler](https://github.com/raydeStar/reference-asset-compiler), MIT License, Copyright (c) 2026 Ayric.
+
+The marks step works with [hurfy/snagtag](https://github.com/hurfy/snagtag), GPL-3.0, called as an installed add-on. None of its code is included here.
 
 ## License
 
