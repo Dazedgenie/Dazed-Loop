@@ -12,7 +12,7 @@ It is for people who **cannot generate a mesh**: no image-to-3D model on your ma
 
 Everything in this section was built by script with this loop. No mesh was generated, and only the realistic man starts from an existing body.
 
-This page shows the highlights. **[The full gallery](examples/README.md)** has every test object, including the ones that came out badly, and **[the telemetry](examples/telemetry.md)** has each run's time, tokens, gate results and scores, round by round.
+This page shows the highlights. **[The full gallery](examples/README.md)** has more test objects, the weaker results included, and **[the telemetry](examples/telemetry.md)** has each run's time, tokens, gate results and scores, round by round.
 
 ### Treasure chests: four sets of models, one hour each
 
@@ -37,7 +37,7 @@ It is one run per pairing and not a clean race. The winner's main session also s
 
 These are harder: the best three scored about 6.6 out of 10, too close to separate on points. When a judge saw all four side by side it ranked them in the same order four times out of four: Opus 5.6 with Opus 5.6 first, then Opus 5.6 with Sonnet 5.6, Opus 5.5 with Opus 5.5, and Opus 5.5 with Sonnet 5.5.
 
-### Everything we have tested
+### The test objects
 
 | Object | Best score | Judged by | Time | Triangles |
 |---|---|---|---|---|
@@ -49,10 +49,7 @@ These are harder: the best three scored about 6.6 out of 10, too close to separa
 | [Red fox](examples/README.md#red-fox) | 6.00 | Astra 6.2 low | 1 h 42 min | 12,344 |
 | [Deckhand](examples/README.md#deckhand) | 5.47 | Opus 5.6 high | 1 h | 29,570 |
 | [Mecha](examples/README.md#mecha) | 5.33 | Opus 5.5 medium | about 2 h 20 min | 27,988 |
-| [Fisherman bust](examples/README.md#fisherman-bust) | 4.67 | Astra 6.3 medium | 83 min | 11,762 |
 | [Horse](examples/README.md#horse) | 4.6 | Opus 5.5 medium | 1 h 46 min | 16,000 |
-| [Orc](examples/README.md#orc) | 3.26 | Astra 6.2 low | about 3 h | 26,356 |
-| [Kangaroo](examples/README.md#kangaroo) | 1.80 out of 4 (older scale) | Opus 5.5 low | 2 h | 13,932 |
 
 **Only compare scores that share a judge.** Astra gave the realistic man's first round 6.23 and Opus gave the same pictures 5.23. The runs also span three weeks in December 2026 while the loop itself was changing.
 

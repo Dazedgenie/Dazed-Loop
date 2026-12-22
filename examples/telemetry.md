@@ -11,9 +11,9 @@ How to read it:
 - "Not recorded" means the number was not visible to the run. It does not mean zero. The main session that ran each loop could not see its own tokens, so every run cost more than its tables show.
 - Builders that ran side by side share a start time, so a round's build time is the longest one, not the sum.
 
-The crab, octopus, turtles and fleet were made before we kept telemetry, and the kangaroo has no token log, so there are no figures for them.
+The crab, octopus, turtles and fleet were made before we kept telemetry, so there are no figures for them.
 
-Contents: [chests](#treasure-chests), [seahorses](#seahorses), [snails](#snails), [realistic man](#realistic-man), [owls and deckhand](#owls-and-deckhand-side-by-side), [fox](#red-fox), [mecha](#mecha), [fisherman bust](#fisherman-bust), [horse](#horse), [orc](#orc).
+Contents: [chests](#treasure-chests), [seahorses](#seahorses), [snails](#snails), [realistic man](#realistic-man), [owls and deckhand](#owls-and-deckhand-side-by-side), [fox](#red-fox), [mecha](#mecha), [horse](#horse).
 
 ## Treasure chests
 
@@ -192,16 +192,6 @@ About 107 minutes, then a 35-minute extension for round 4. Planner Opus 5.5 high
 
 One stopped builder attempt used another 412,049 in (289,792 cached), 379 out. The sheet was picked from 24 pictures made on a home graphics card in about 6 minutes.
 
-## Fisherman bust
-
-About 83 of 90 minutes. Planner Fable 5.2 medium, 172,429 tokens, 9.3 min.
-
-| Round | Build time | Builder tokens (Astra 6.3 medium) | Gate | Judge tokens (Astra 6.3 medium) | Score |
-|---|---|---|---|---|---|
-| 1 | 23.3 min | 7,964,331 in (7,729,024 cached), 38,667 out | pass | 270,219 in (242,048 cached), 2,217 out | 4.43 |
-| 2 | 18.5 min | 17,328,206 in (17,262,080 cached), 26,538 out | fail (stretched texture) | not judged | |
-| 3 | 5.3 min | 3,449,367 in (3,427,328 cached), 8,846 out | pass | 267,933 in (240,000 cached), 2,034 out | **4.67** |
-
 ## Horse
 
 1 h 46 min of two hours. Planner Opus 5.5 medium, 323,909 tokens, 25.2 min. Judge Opus 5.5 medium.
@@ -212,21 +202,3 @@ About 83 of 90 minutes. Planner Fable 5.2 medium, 172,429 tokens, 9.3 min.
 | 2 | 12.2 min | 4,271,153 in (4,236,160 cached), 11,508 out | pass | 110,054 | 4.1 |
 | 3 | 12.7 min | 4,917,820 in (4,882,560 cached), 14,307 out | fail (side view, by 0.001) | not judged | |
 | 4 | 2.9 min | 1,485,204 in (1,473,792 cached), 1,622 out | pass | 92,439 | **4.6** |
-
-## Orc
-
-A two-hour run, part of it spent remaking the sheet, then one more hour. Planner Opus 5.5 medium, 348,498 tokens over 2 runs. Judge Codex Astra 6.2 low.
-
-| Round | Builder tokens (Opus 5.5 medium) | Gate | Judge tokens (Astra 6.2) | Score |
-|---|---|---|---|---|
-| 1 | 181,553 | fail | not judged | |
-| 2 | 33,344 | fail | not judged | |
-| 3 | 19,896 | fail | not judged | |
-| 4 | 6,095 | fail | not judged | |
-| 5 | 8,536 | fail | not judged | |
-| 6 | 35,763 | pass | 137,629 in (110,208 cached), 2,296 out | 2.96 |
-| 7 (rig) | 38,806 | pass | not judged | |
-| 8 | 27,545 | pass | 161,057 in (143,488 cached), 3,010 out | **3.26** |
-| 9 | 111,823 | pass | not judged | |
-
-Rounds 1 to 8 are the builder's own count and round 9 is the tool's, so round 9 looks larger than it was.

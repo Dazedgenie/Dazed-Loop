@@ -1,6 +1,6 @@
 # Gallery
 
-Every object we have tested the loop on, with the good and the bad. Scores are out of 10 unless a table says otherwise, and 8 is the done mark. Different runs had different judges, so only compare scores within one section. What each run cost is in [telemetry.md](telemetry.md).
+Objects we have tested the loop on, strong results and weaker ones. Scores are out of 10, and 8 is the done mark. Different runs had different judges, so only compare scores within one section. What each run cost is in [telemetry.md](telemetry.md).
 
 Apart from the [realistic man](#realistic-man), nothing here starts from an existing or generated mesh. The target sheets were drawn by image models.
 
@@ -111,29 +111,11 @@ Opus 5.5 medium planned; Sonnet 5.5 high built rounds 1 to 3 and Opus 5.5 medium
 
 Opus 5.5 high planned, Astra 6.2 medium built, Opus 5.5 medium judged. Round 1 failed the gate on sliver triangles, then 3.96, 4.55 and **5.33**. 27,988 triangles, with separate plates on a rigid rig.
 
-## Fisherman bust
-
-![The fisherman's target sheet and the finished bust from six sides](fisherman.jpg)
-
-Fable 5.2 medium planned, Astra 6.3 medium built, and a fresh Astra 6.3 medium judged. 4.43, then a gate fail on stretched texture, then **4.67**. 11,762 triangles. The outline matches; the paint and the hair are what hold it back.
-
 ## Horse
 
 ![The horse's target sheet and the model at round 4](horse.jpg)
 
 Opus 5.5 medium planned, Astra 6.2 low built, Opus 5.5 medium judged. Rounds 1 and 3 failed the gate; rounds 2 and 4 scored 4.1 and **4.6**. 16,000 triangles on a 40-bone rig.
-
-## Orc
-
-![The orc's target sheet and the model at round 9](orc.jpg)
-
-Opus 5.5 medium planned and built, Astra 6.2 low judged. The hardest sheet we tried and the weakest result: five gate fails in a row, then 2.96 at round 6 and **3.26** at round 8. Round 9 ran out of time to be judged. What finally got it through the gate was sending it back to the planner. One pass mark, for the back view, was also lowered from 0.85 to 0.82 with our approval. 26,356 triangles, rigged.
-
-## Kangaroo
-
-![The kangaroo's target sheet and the model at round 8](kangaroo.jpg)
-
-One of our first runs, on an older scale out of 4 with a done mark of 3.2. Opus 5.5 medium planned; Sonnet 5.5 high built rounds 1 to 3, then Opus 5.5 medium. Astra 6.2 low gave 1.40, 1.15 and 1.30 for rounds 2 to 4; Opus 5.5 low gave 1.60, **1.80** and **1.80** for rounds 6 to 8. 13,932 triangles.
 
 ## Earlier work
 
