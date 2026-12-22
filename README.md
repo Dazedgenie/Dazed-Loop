@@ -10,59 +10,64 @@ It is for people who **cannot generate a mesh**: no image-to-3D model on your ma
 
 ## What it has made
 
-Everything below was built by script with this loop. No mesh was generated.
+Everything in this section was built by script with this loop. No mesh was generated, and only the realistic man starts from an existing body.
 
-### Newest: one-hour test runs
+This page shows the highlights. **[The full gallery](examples/README.md)** has every test object, including the ones that came out badly, and **[the telemetry](examples/telemetry.md)** has each run's time, tokens, gate results and scores, round by round.
 
-Three runs with a one-hour limit each, December 2026. The done mark is 8 out of 10 and **none of them reached it**. They show what one hour gets you, not the ceiling.
+### Treasure chests: four sets of models, one hour each
 
-| Run | Planner | Builder | Judge | Judged rounds | Best score | Triangles |
-|---|---|---|---|---|---|---|
-| Owl A | Opus 5.5 high | Sonnet 5.5 high | Codex Astra 6.2 medium | 8 | 6.22 | 16,148 |
-| Owl B | Opus 5.6 high | Sonnet 5.6 high | Codex Astra 6.2 medium | 5 | 6.94 (final round 6.93) | 19,652 |
-| Deckhand | Opus 5.6 high | Sonnet 5.6 extra high | Opus 5.6 high | 3 | 5.47 | 29,570 |
+One drawing, four separate runs, each with a different planner and builder. A hard-surface prop like this suits the loop best.
 
-The deckhand had a different judge, so her score can't be compared with the owls'.
+![The chest's target sheet, then four finished chests from the front, close up on the lock, and from the back](examples/chests.jpg)
 
-What they used, with tokens kept separate for each model:
+| Planner | Builder | Score | Judged rounds | Time used | Triangles |
+|---|---|---|---|---|---|
+| Opus 5.6 | Sonnet 5.6 | **9.42** | 8 | 54 min | 19,444 |
+| Opus 5.6 | Sonnet 5.5 | 8.92 | 14 | 57 min | 19,172 |
+| Opus 5.5 | Sonnet 5.6 | 8.35 | 9 | 49 min | 19,732 |
+| Opus 5.5 | Sonnet 5.5 | 7.92 | 9 | 54 min | 16,678 |
 
-| Run | Time used | Planner tokens | Builder tokens | Judge tokens |
+Scores are out of 10, and 8 is the loop's done mark. At the end, fresh Codex Astra 6.2 judges scored all four without knowing which models made them; each score is the average of three judges.
+
+It is one run per pairing and not a clean race. The winner's main session also sent its builder six fix lists, and the 5.6 plans used a texture twice as wide.
+
+### Seahorses: the same test on an organic shape
+
+![The seahorse's target sheet, then four finished seahorses from the front, close up on the head, and from behind](examples/seahorses.jpg)
+
+These are harder: the best three scored about 6.6 out of 10, too close to separate on points. When a judge saw all four side by side it ranked them in the same order four times out of four: Opus 5.6 with Opus 5.6 first, then Opus 5.6 with Sonnet 5.6, Opus 5.5 with Opus 5.5, and Opus 5.5 with Sonnet 5.5.
+
+### Everything we have tested
+
+| Object | Best score | Judged by | Time | Triangles |
 |---|---|---|---|---|
-| Owl A | 56 min | 132,101 (Opus 5.5) | not recorded (Sonnet 5.5) | 263,207 (Astra 6.2) |
-| Owl B | 60 min | 166,574 (Opus 5.6) | 968,445 (Sonnet 5.6) | 520,472 in, of which 427,149 cached, and 7,900 out (Astra 6.2) |
-| Deckhand | 58 min | 180,086 (Opus 5.6) | 1,486,026 (Sonnet 5.6) | 285,189 (Opus 5.6) |
+| [Treasure chest](examples/README.md#treasure-chests) (4 runs) | 7.92 to 9.42 | Astra 6.2 medium | 1 h each | 16,678 to 19,732 |
+| [Seahorse](examples/README.md#seahorses) (4 runs) | 5.59 to 6.69 | Astra 6.2 medium | 1 h each | 23,760 to 24,816 |
+| [Snail](examples/README.md#snails) (4 runs) | 4.03 to 6.87 | Opus 5.6 high | 1 h each | 22,502 to 24,776 |
+| [Owl](examples/README.md#two-owls-from-one-sheet) (2 runs) | 6.22 and 6.94 | Astra 6.2 medium | 1 h each | 16,148 and 19,652 |
+| [Realistic man](examples/README.md#realistic-man) (starts from a free base body) | 6.74 | Opus 5.6 high | 2 h | 37,791 |
+| [Red fox](examples/README.md#red-fox) | 6.00 | Astra 6.2 low | 1 h 42 min | 12,344 |
+| [Deckhand](examples/README.md#deckhand) | 5.47 | Opus 5.6 high | 1 h | 29,570 |
+| [Mecha](examples/README.md#mecha) | 5.33 | Opus 5.5 medium | about 2 h 20 min | 27,988 |
+| [Fisherman bust](examples/README.md#fisherman-bust) | 4.67 | Astra 6.3 medium | 83 min | 11,762 |
+| [Horse](examples/README.md#horse) | 4.6 | Opus 5.5 medium | 1 h 46 min | 16,000 |
+| [Orc](examples/README.md#orc) | 3.26 | Astra 6.2 low | about 3 h | 26,356 |
+| [Kangaroo](examples/README.md#kangaroo) | 1.80 out of 4 (older scale) | Opus 5.5 low | 2 h | 13,932 |
 
-The main session's own tokens were not visible, so each run cost more than this. The two owls' judge tokens were counted in different ways. Every round's build time, tokens, gate result and score is in [examples/telemetry.md](examples/telemetry.md).
+**Only compare scores that share a judge.** Astra gave the realistic man's first round 6.23 and Opus gave the same pictures 5.23. The runs also span three weeks in December 2026 while the loop itself was changing.
 
-#### Two owls from one sheet
+### What these runs taught us
 
-The same drawing given to two sets of models.
+- **The planner matters most.** The pairs with an Opus 5.6 planner came out ahead on all three objects we tested that way. Its first rough model of the chest, already textured, scored 8.5 or more before the builder changed anything.
+- **More rounds help less than you would think.** The seahorses barely moved after round four, even over fourteen rounds.
+- **Keep the best round, not the last.** Later rounds often go backwards, and two judges can differ by 0.25 on the very same file.
+- **Hard surfaces are easier than bodies.** Fur, hair, faces and hands are where the points go.
 
-![The owl target sheet, the Opus 5.5 owl and the Opus 5.6 owl, each from the front, side, back and three-quarter view](examples/owls.jpg)
+### The realistic man
 
-The 5.6 owl came out ahead, mostly in its form (feathers, hooked beak, separate tail) and feet; colour was level. It is one run each and not a clean race. The 5.5 run lost about 8 minutes to a broken judge call and did its setup inside the hour, and the 5.6 run split its builder in two. Both still have startled eyes, ear tufts that read as one spike, and rough toes.
+![A realistic man in a grey t-shirt and navy shorts, rounds 2 to 5, with close-ups of the head](examples/realistic-man.jpg)
 
-#### Deckhand
-
-The approved sheet, then rounds 1, 2 and 3.
-
-![The deckhand's target sheet and her three rounds, each from four views](examples/deckhand.jpg)
-
-After the hour she got a new 63-bone skeleton and a walk, also by script.
-
-![The rigged deckhand walking on the spot](examples/deckhand-walk.gif)
-
-Her weakest part is the hair: about 40 curls on 5,300 triangles come out as angular ropes. The bend check also still fails where her clothes touch in the walk.
-
-*The walk uses motion capture. The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217.*
-
-#### What these runs taught us
-
-- **Project the sheet's own pixels onto the finished mesh** from the front, side and back when the sheet is clean and flat-lit. When the deckhand's painter swapped them for invented stitching, measured colour fell from 1.25 to 1.00 out of 2; putting them back brought it to 1.22.
-- **Take overlapping parts out of a view before projecting it.** A wing left in the front and side pictures lands twice on the breast.
-- **Paint eyes by direction on the eyeball.** A flat front picture turns into stripes from the side.
-- **Shape and paint can be built side by side** if the object names are fixed first. Owl B's first round took under 12 minutes that way.
-- **Later rounds can go backwards.** Owl A peaked at round 4 and its next five rounds scored lower, so keep the best round, not the last.
+**This one did not start from nothing.** It begins with the free CC0 MakeHuman base body, which scripts then reshape to match the pictures. The pictures were made with an image model, so he isn't a real person.
 
 ### Giant octopus
 
@@ -84,7 +89,7 @@ Twenty-one ships, from a longboat to a war galleon.
 
 ## Results will vary
 
-These pictures are from a project that has run the loop many times. Your first model will not look like the crab at round 20.
+The crab, octopus, turtles and fleet are from a project that has run the loop many times. Your first model will not look like the crab at round 20.
 
 The loop gets better as its two stores grow:
 
