@@ -69,6 +69,17 @@ Not proven yet. We planted six faults in a finished character and gave one build
 
 One run per arm, so treat it as a hint. Keep score in your own loops.
 
+What each arm cost (builders were Opus 5.5 at default effort):
+
+| | Words only | Words and marks |
+|---|---|---|
+| Judge A's round: time | 7.6 min | 9.3 min |
+| Judge A's round: builder tokens | 165,548 | 161,732 |
+| Judge B's round: time | 5.2 min | 7.6 min |
+| Judge B's round: builder tokens | 139,482 | 152,457 |
+
+Judge A was Opus 5.5 (44 s, 76,486 tokens) and judge B was Codex Astra 6.2 at low effort (30 s, 94,341 tokens in with 80,314 cached, 637 out). The marks builder was slower both times.
+
 ## Licence
 
 Snagtag is a separate add-on by hurfy under GPL-3.0. It is called here as an installed tool, and none of its code is copied into this repository.

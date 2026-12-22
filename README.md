@@ -24,6 +24,16 @@ Three runs with a one-hour limit each, December 2026. The done mark is 8 out of 
 
 The deckhand had a different judge, so her score can't be compared with the owls'.
 
+What they used, with tokens kept separate for each model:
+
+| Run | Time used | Planner tokens | Builder tokens | Judge tokens |
+|---|---|---|---|---|
+| Owl A | 56 min | 132,101 (Opus 5.5) | not recorded (Sonnet 5.5) | 263,207 (Astra 6.2) |
+| Owl B | 60 min | 166,574 (Opus 5.6) | 968,445 (Sonnet 5.6) | 520,472 in, of which 427,149 cached, and 7,900 out (Astra 6.2) |
+| Deckhand | 58 min | 180,086 (Opus 5.6) | 1,486,026 (Sonnet 5.6) | 285,189 (Opus 5.6) |
+
+The main session's own tokens were not visible, so each run cost more than this. The two owls' judge tokens were counted in different ways. Every round's build time, tokens, gate result and score is in [examples/telemetry.md](examples/telemetry.md).
+
 #### Two owls from one sheet
 
 The same drawing given to two sets of models.
