@@ -25,6 +25,9 @@ What it covers, by the four acceptance boxes:
   previews and `rounds.jsonl` line appear together or not at all (an old round
   is never overwritten), `fingerprint` hashes a mesh, and `frame_report` /
   `fit_camera` check and fix a camera's framing without rendering.
+- every edit: `edit_step` wraps one small edit, prints a line saying whether
+  the mesh is still closed and what changed, and undoes the edit if it broke
+  something.
 
 Blender 4.1 removed `mesh.use_auto_smooth` and `auto_smooth_angle`. A script
 that sets them behind `hasattr` silently does nothing on 4.1+, and every face
@@ -607,6 +610,274 @@ def fingerprint(ob):
 
 def _tris(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+# ------------------------------------------------------------- edit steps
+# One small edit at a time: check the meshes straight after it, print one line,
+# and put everything back if the edit broke something.
+
+def mesh_state(ob):
+    """What `edit_step` checks, measured on the mesh with its modifiers on:
+    triangles, open edges, edges shared by three or more faces, edges whose two
+    faces point opposite ways, zero-area faces, broken coordinates, volume and
+    size (both in world units), and `near`, a world point on the first bad edge."""
+    import numpy as np
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    try:
+        nv, ne, nl, npoly = len(me.vertices), len(me.edges), len(me.loops), len(me.polygons)
+        co = np.empty(nv * 3, np.float32); me.vertices.foreach_get("co", co)
+        ends = np.empty(ne * 2, np.int32); me.edges.foreach_get("vertices", ends)
+        lv = np.empty(nl, np.int32); me.loops.foreach_get("vertex_index", lv)
+        le = np.empty(nl, np.int32); me.loops.foreach_get("edge_index", le)
+        area = np.empty(npoly, np.float32); me.polygons.foreach_get("area", area)
+        me.calc_loop_triangles()
+        tri = np.empty(len(me.loop_triangles) * 3, np.int32)
+        me.loop_triangles.foreach_get("vertices", tri)
+    finally:
+        ev.to_mesh_clear()
+    m = np.array(ob.matrix_world, dtype=np.float64)
+    co = co.reshape(-1, 3).astype(np.float64) @ m[:3, :3].T + m[:3, 3]
+    ends, tri = ends.reshape(-1, 2), tri.reshape(-1, 3)
+    good = np.isfinite(co).all(1)
+    faces = np.bincount(le, minlength=ne)
+    # +1 where a face runs along the edge, -1 against it: a sound pair cancels out
+    turn = np.bincount(le, np.where(lv == ends[le, 0], 1, -1), minlength=ne)
+    open_, crowded, flipped = faces == 1, faces > 2, (faces == 2) & (turn != 0)
+    st = {"tris": len(tri), "open": int(open_.sum()), "crowded": int(crowded.sum()),
+          "flipped": int(flipped.sum()), "flat": int((area < 1e-12).sum()),
+          "broken": int((~good).sum()), "volume": 0.0, "size": (0.0, 0.0, 0.0), "near": None}
+    if good.all() and nv:
+        st["size"] = tuple(round(float(v), 4) for v in np.ptp(co, axis=0))
+        c = co - co.mean(0)
+        a, b, d = (c[tri[:, i]] for i in range(3))
+        st["volume"] = float(np.einsum('ij,ij->i', a, np.cross(b, d)).sum() / 6)
+        if np.linalg.det(m[:3, :3]) < 0:
+            st["volume"] *= -1  # mirrored by its scale: exporters turn the faces back
+    bad = np.flatnonzero(open_ | crowded | flipped)
+    if len(bad):
+        st["near"] = tuple(round(float(v), 3) for v in co[ends[bad[0]]].mean(0))
+    st["closed"] = bool(len(tri)) and not (st["open"] or st["crowded"])
+    return st
+
+
+class EditRejected(RuntimeError):
+    """An `edit_step` left a mesh worse than it found it, and was undone."""
+
+
+class edit_step:
+    """Wrap one small edit: check it straight away, undo it if it broke something.
+
+        with kit.edit_step("cut the keyhole", lock):
+            cut_keyhole(lock)
+
+    It prints one line, so a builder knows after every edit what the mesh is:
+
+        OK    cut the keyhole: lock closed, 188 tris (was 60), volume 0.000969 ...
+        UNDONE cut the keyhole: lock: 14 open edges (was 0), near (0.0, -0.22, 0.3)
+
+    `objects` (one object, a list, or None for any) are the meshes the edit may
+    change. An edit is rejected when one of them ends up empty, or with more
+    open edges, crowded edges (three or more faces), flipped faces, zero-area
+    faces or broken coordinates than before, or turns inside out. A mesh that
+    already had faults is only held to not getting worse; a new mesh has to be
+    clean. When `objects` is given, changing the shape or place of any other
+    mesh, or deleting it, is rejected too. Pass `allow=("open",)` for an edit
+    that is meant to leave open edges (cloth, a cut neck); any of "open",
+    "crowded", "flipped", "flat" can be allowed.
+
+    A rejected edit, or one that raises, puts back every mesh object in the
+    scene (shape, UVs, weights, modifiers, place, parent) and removes objects
+    the edit added. It does not put back armatures, materials' own settings or
+    files on disk. Then it raises `EditRejected` (or the edit's own error);
+    `strict=False` keeps going after a rejected edit, with `es.ok` False.
+
+    After an undo, look objects up again by name (`bpy.data.objects["lock"]`):
+    the old Python references are dead. `log` names a .jsonl file for one line
+    per edit.
+    """
+
+    FAULTS = (("open", "open edges"), ("crowded", "edges with 3+ faces"),
+              ("flipped", "flipped edges"), ("flat", "zero-area faces"))
+
+    def __init__(self, label, objects=None, allow=(), strict=True, log=None):
+        if isinstance(objects, bpy.types.Object):
+            objects = [objects]
+        self.label = label
+        self.names = None if objects is None else {o.name for o in objects}
+        self.allow = {allow} if isinstance(allow, str) else set(allow)
+        unknown = self.allow - {k for k, _ in self.FAULTS}
+        if unknown:
+            raise ValueError(f"allow: unknown {sorted(unknown)}")
+        self.strict, self.log = strict, log
+        self.ok, self.line, self.after = None, "", {}
+
+    @staticmethod
+    def _object_mode():
+        if bpy.context.mode != 'OBJECT':
+            bpy.ops.object.mode_set(mode='OBJECT')
+
+    @staticmethod
+    def _meshes():
+        return [o for o in bpy.context.scene.objects if o.type == 'MESH']
+
+    @staticmethod
+    def _mark(ob):
+        return fingerprint(ob), tuple(round(v, 6) for row in ob.matrix_world for v in row)
+
+    def __enter__(self):
+        import time
+        self.t0 = time.perf_counter()
+        self._object_mode()
+        bpy.context.view_layer.update()
+        obs = self._meshes()
+        self.before = {o.name: mesh_state(o) for o in obs
+                       if self.names is None or o.name in self.names}
+        self.marks = {o.name: self._mark(o) for o in obs}
+        self.had = {o.name for o in bpy.data.objects}
+        self.had_mesh = {m.name for m in bpy.data.meshes}
+        active = bpy.context.view_layer.objects.active
+        self.active = active.name if active else None
+        self.selected = {o.name for o in obs if o.select_get()}
+        self.keep, copies = [], {}
+        for o in obs:
+            me = o.data
+            if me.name not in copies:  # objects that share a mesh still share it after an undo
+                copies[me.name] = me.copy()
+                copies[me.name].name = "_edit_keep"
+                copies[me.name].use_fake_user = True
+            dup = o.copy()
+            dup.name = "_edit_keep"
+            dup.data = copies[me.name]
+            dup.use_fake_user = True
+            self.keep.append((o.name, me.name, me.use_fake_user, o.use_fake_user, dup,
+                              [c.name for c in o.users_collection],
+                              [c.name for c in o.children]))
+        self.copies = copies
+        return self
+
+    def _problems(self):
+        out, now = [], {o.name: o for o in self._meshes()}
+        for name, ob in now.items():
+            if self.names is not None and name in self.marks and name not in self.names:
+                if self._mark(ob) != self.marks[name]:
+                    out.append(f"{name}: changed, but this edit was not meant to touch it")
+                continue
+            st, was = mesh_state(ob), self.before.get(name)
+            self.after[name] = st
+            if st["broken"]:
+                out.append(f"{name}: {st['broken']} vertices with broken coordinates")
+                continue
+            if not st["tris"] and (was is None or was["tris"]):
+                out.append(f"{name}: no faces left" if was else f"{name}: has no faces")
+                continue
+            for key, words in self.FAULTS:
+                base = was[key] if was else 0
+                if st[key] > base and key not in self.allow:
+                    near = f", near {st['near']}" if key != "flat" and st["near"] else ""
+                    out.append(f"{name}: {st[key]} {words} (was {base}){near}")
+            if st["closed"] and st["volume"] < 0 and not (was and was["closed"] and was["volume"] < 0):
+                out.append(f"{name}: inside out")
+        gone = set(self.marks) - set(now)
+        if self.names is not None:
+            out += [f"{n}: deleted, but this edit was not meant to touch it"
+                    for n in sorted(gone - self.names)]
+        return out
+
+    def _undo(self):
+        for o in list(bpy.data.objects):
+            if o.name not in self.had and not o.name.startswith("_edit_keep"):
+                bpy.data.objects.remove(o)
+        for name, _, _, fake, dup, cols, _ in self.keep:
+            old = bpy.data.objects.get(name)
+            if old is not None:
+                old.user_remap(dup)  # collections, parents and modifier targets follow
+                bpy.data.objects.remove(old)
+            dup.name = name
+            dup.use_fake_user = fake
+            for c in cols:
+                col = bpy.data.collections.get(c) or bpy.context.scene.collection
+                if dup.name not in col.objects:
+                    col.objects.link(dup)
+        for name, *_, kids in self.keep:  # children of a deleted object lost their parent
+            for k in kids:
+                kid = bpy.data.objects.get(k)
+                if kid is not None and kid.parent is None:
+                    kid.parent = bpy.data.objects[name]
+        fakes = {k[1]: k[2] for k in self.keep}
+        for name, copy in self.copies.items():
+            old = bpy.data.meshes.get(name)
+            if old is not None:
+                old.user_remap(copy)
+                bpy.data.meshes.remove(old)
+            copy.name = name
+            copy.use_fake_user = fakes[name]
+        for me in list(bpy.data.meshes):
+            if me.name not in self.had_mesh and not me.users:
+                bpy.data.meshes.remove(me)
+        vl = bpy.context.view_layer
+        for o in vl.objects:
+            o.select_set(o.name in self.selected)
+        vl.objects.active = vl.objects.get(self.active) if self.active else None
+        vl.update()
+
+    def _forget(self):
+        for k in self.keep:
+            bpy.data.objects.remove(k[4])
+        for me in self.copies.values():
+            bpy.data.meshes.remove(me)
+
+    def _summary(self):
+        parts, same = [], 0
+        for name, st in self.after.items():
+            was = self.before.get(name)
+            ob = bpy.data.objects[name]
+            if name in self.marks and self._mark(ob) == self.marks[name] and st == was:
+                same += 1
+                continue
+            shape = "closed" if st["closed"] else f"{st['open']} open edges"
+            tris = f"{st['tris']:,} tris" + (f" (was {was['tris']:,})" if was else " (new)")
+            vol = ""  # an open mesh has no volume worth reading
+            if st["closed"]:
+                vol = f"volume {st['volume']:.3g}, "
+                if was and was["closed"]:
+                    vol = f"volume {st['volume']:.3g} (was {was['volume']:.3g}), "
+            parts.append(f"{name} {shape}, {tris}, {vol}size " +
+                         " x ".join(f"{v:.3g}" for v in st["size"]))
+        parts += [f"{n} deleted" for n in self.before if n not in self.after]
+        if not parts:
+            parts = ["nothing changed"]
+        elif same:
+            parts.append(f"{same} unchanged")
+        return "; ".join(parts)
+
+    def __exit__(self, kind, err, tb):
+        import json, time
+        problems = []
+        try:
+            self._object_mode()
+            bpy.context.view_layer.update()
+            if kind is None:
+                problems = self._problems()
+        except Exception as e:  # a mesh too broken to measure is a failed edit too
+            problems = [f"could not check the result: {type(e).__name__}: {e}"]
+        self.ok = kind is None and not problems
+        if self.ok:
+            self.line = f"OK    {self.label}: {self._summary()}"
+            self._forget()
+        else:
+            why = "; ".join(problems) if kind is None else f"{kind.__name__}: {err}"
+            self.line = f"UNDONE {self.label}: {why}"
+            self._undo()
+        secs = round(time.perf_counter() - self.t0, 3)
+        print(self.line, flush=True)
+        if self.log:
+            with open(self.log, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"edit": self.label, "ok": self.ok, "line": self.line,
+                                    "seconds": secs}) + "\n")
+        if problems and self.strict:
+            raise EditRejected(self.line)
+        return False  # the edit's own error carries on up
 
 
 def preview_views(path_stem, objects=None, size=512, engine='CYCLES', samples=8,

@@ -163,6 +163,7 @@ Check it with `python skills/judge-snag-marks/tests/test_snag_marks.py --snagtag
 | Looks | `paint_regions`, `unwrap`, `bake_colours` | Colour boundaries as mesh edges (sharp, never blurred), Minimum Stretch UVs, a clean Cycles bake |
 | Topology | `repair`, `remesh_chain` | Clean up a messy mesh and turn it into quads (QuadriFlow, with a voxel remesh fallback) |
 | Deformation | `rigid_bind`, `weight_report`, `rigify_human` | Rigid parts on one bone, catch vertices automatic weights missed, a Rigify rig without the viewport |
+| Every edit | `edit_step` | Prints whether the mesh is still closed and what changed after each edit, and undoes the edit if it opened holes, flipped faces or touched another part |
 
 Check it on your Blender with `blender -b --factory-startup -P skills/dazed-loop/kit/test_kit.py` (or `python skills/dazed-loop/kit/test_kit.py` with `pip install bpy`).
 
@@ -188,7 +189,7 @@ The skill's defaults suit a stylised, toon-shaded game character. Put your own r
 
 The stall rules, and the scored fresh-judge round the rubric grew from, are adapted from [achimala/dream-loop](https://github.com/achimala/dream-loop), MIT License, Copyright (c) 2026 Anshu Chimala.
 
-The mesh fingerprint, the bend test and the surface triage rule are ideas from [raydeStar/reference-asset-compiler](https://github.com/raydeStar/reference-asset-compiler), MIT License, Copyright (c) 2026 Ayric.
+The mesh fingerprint, the bend test and the surface triage rule are ideas from [raydeStar/reference-asset-compiler](https://github.com/raydeStar/reference-asset-compiler), MIT License, Copyright (c) 2026 Ayric. The idea of checking and undoing each edit comes from [sculta](https://github.com/wrong-nebula/sculta); no code from it is used.
 
 The marks step works with [hurfy/snagtag](https://github.com/hurfy/snagtag), GPL-3.0, called as an installed add-on. None of its code is included here.
 

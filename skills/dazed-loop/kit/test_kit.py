@@ -320,12 +320,149 @@ def check_round_step():
     assert log[1]["error"] == "ValueError: boom"
 
 
+def _scene_state():
+    bpy.context.view_layer.update()
+    return {o.name: (kit.fingerprint(o), o.data.name, [m.type for m in o.modifiers],
+                     [c.name for c in o.users_collection], o.parent.name if o.parent else None,
+                     tuple(round(v, 5) for r in o.matrix_world for v in r))
+            for o in bpy.context.scene.objects if o.type == 'MESH'}
+
+
+def _drop_face(ob):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[list(bm.faces)[0]], context='FACES')
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def _rejected(words, label, objects, edit, **kw):
+    """The edit must be refused for the reason named, and leave no trace."""
+    before = _scene_state()
+    n_ob, n_me = len(bpy.data.objects), len(bpy.data.meshes)
+    try:
+        with kit.edit_step(label, objects, **kw) as es:
+            edit()
+    except kit.EditRejected as e:
+        assert words in str(e), str(e)
+    else:
+        raise AssertionError(f"{label}: was not refused ({es.line})")
+    assert _scene_state() == before, (label, before, _scene_state())
+    assert (len(bpy.data.objects), len(bpy.data.meshes)) == (n_ob, n_me), label
+
+
+def check_edit_step_good_edit():
+    import json
+    fresh()
+    log = os.path.join(tempfile.mkdtemp(), "edits.jsonl")
+    a = cube("a")
+    cube("b").location.x = 3
+    with kit.edit_step("taller", a, log=log) as es:
+        for v in a.data.vertices:
+            v.co.z *= 2
+    assert es.ok and es.line.startswith("OK") and "a closed" in es.line, es.line
+    assert abs(es.after["a"]["volume"] - 2) < 1e-5 and es.after["a"]["size"] == (1, 1, 2)
+    assert a.name == "a" and abs(a.data.vertices[0].co.z) == 1  # same object, edit kept
+    with kit.edit_step("add c") as es:
+        cube("c", 0.5)
+    assert "c closed" in es.line and "2 unchanged" in es.line, es.line
+    assert not [d for d in (*bpy.data.objects, *bpy.data.meshes) if "_edit_keep" in d.name]
+    assert json.loads(open(log).read())["ok"] is True
+
+
+def check_edit_step_refuses_and_undoes():
+    fresh()
+    a, b = cube("a"), cube("b")
+    b.location.x = 3
+    b.parent = a
+    a.modifiers.new("bev", 'BEVEL')
+    a.vertex_groups.new(name="g").add([0, 1], 0.5, 'REPLACE')
+    a.data.uv_layers.new(name="uv").data[0].uv = (0.25, 0.75)
+    ob = lambda n="a": bpy.data.objects[n]  # noqa: E731
+
+    _rejected("open edges (was 0)", "hole", a, lambda: _drop_face(ob()))
+    assert ob().vertex_groups["g"].weight(1) == 0.5
+    assert tuple(ob().data.uv_layers["uv"].data[0].uv) == (0.25, 0.75)
+    _rejected("inside out", "flip", ob(), lambda: ob().data.flip_normals())
+
+    def flip_one():
+        bm = bmesh.new(); bm.from_mesh(ob("b").data)
+        bmesh.ops.reverse_faces(bm, faces=[list(bm.faces)[0]])
+        bm.to_mesh(ob("b").data); bm.free()
+    _rejected("flipped edges", "flip one face", ob("b"), flip_one)
+
+    def clear():
+        ob().data.clear_geometry()
+    _rejected("no faces left", "wipe", ob(), clear)
+
+    def nan():
+        ob().data.vertices[0].co.x = float("nan")
+    _rejected("broken coordinates", "nan", ob(), nan)
+
+    def move_b():
+        ob("b").location.y = 1
+    _rejected("b: changed", "wrong part", ob(), move_b)
+    _rejected("b: deleted", "delete b", ob(), lambda: bpy.data.objects.remove(ob("b")))
+
+    def lose_parent():  # a deleted, its modifier and child link come back with it
+        bpy.data.objects.remove(ob())
+        patch("a_new")
+    _rejected("a_new: 24 open edges", "swap a", None, lose_parent)
+
+    def three_faces():
+        bm = bmesh.new(); bm.from_mesh(ob("b").data)
+        e = list(bm.edges)[0]
+        bm.faces.new([*e.verts, bm.verts.new((5, 5, 5))])
+        bm.to_mesh(ob("b").data); bm.free()
+    _rejected("3+ faces", "fin", ob("b"), three_faces, allow="open")
+
+
+def check_edit_step_own_error_and_not_strict():
+    fresh()
+    a = cube("a")
+    before = _scene_state()
+    try:
+        with kit.edit_step("raises", a):
+            _drop_face(a)
+            cube("extra")
+            raise ValueError("boom")
+    except ValueError as e:
+        assert str(e) == "boom"
+    assert _scene_state() == before and "extra" not in bpy.data.objects
+    with kit.edit_step("soft", bpy.data.objects["a"], strict=False) as es:
+        _drop_face(bpy.data.objects["a"])
+    assert es.ok is False and _scene_state() == before
+
+
+def check_edit_step_open_meshes_and_shared():
+    fresh()
+    p = patch("cloth")
+    with kit.edit_step("move a point", p) as es:  # already open: only getting worse is refused
+        p.data.vertices[0].co.z += 0.01
+    assert es.ok
+    with kit.edit_step("new cloth", allow="open") as es:
+        patch("cloth2")
+    assert es.ok and "24 open edges" in es.line, es.line
+    a = cube("a")
+    twin = bpy.data.objects.new("twin", a.data)
+    bpy.context.scene.collection.objects.link(twin)
+    _rejected("open edges", "hole in a shared mesh", None, lambda: _drop_face(bpy.data.objects["a"]))
+    assert bpy.data.objects["a"].data == bpy.data.objects["twin"].data
+    # a plate that is only closed by its modifier counts as closed
+    q = patch("plate")
+    with kit.edit_step("thicken", q) as es:
+        q.modifiers.new("s", 'SOLIDIFY').thickness = 0.1
+    assert es.after["plate"]["closed"], es.line
+
+
 CHECKS = [v for k, v in sorted(globals().items()) if k.startswith("check_")]
 
 
 def main():
     failed = 0
-    for fn in CHECKS:
+    only = os.environ.get("KIT_ONLY", "")
+    checks = [c for c in CHECKS if only in c.__name__]
+    for fn in checks:
         try:
             fn()
             print(f"ok   {fn.__name__}")
@@ -333,7 +470,7 @@ def main():
             failed += 1
             print(f"FAIL {fn.__name__}")
             traceback.print_exc()
-    print(f"{len(CHECKS) - failed}/{len(CHECKS)} passed (Blender {bpy.app.version_string})")
+    print(f"{len(checks) - failed}/{len(checks)} passed (Blender {bpy.app.version_string})")
     sys.exit(1 if failed else 0)
 
 
