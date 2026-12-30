@@ -891,7 +891,7 @@ def preview_views(path_stem, objects=None, size=512, engine='CYCLES', samples=8,
     obs = objects or [o for o in sc.objects if o.type == 'MESH' and o.visible_get()]
     r = sc.render
     keep = (r.engine, r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath,
-            sc.camera, r.film_transparent)
+            sc.camera, r.film_transparent, r.use_persistent_data)
     keep_samples = sc.cycles.samples if hasattr(sc, "cycles") else None
     cam = bpy.data.objects.new("_preview_cam", bpy.data.cameras.new("_preview_cam"))
     cam.data.type = 'ORTHO'
@@ -912,6 +912,7 @@ def preview_views(path_stem, objects=None, size=512, engine='CYCLES', samples=8,
         r.resolution_x = r.resolution_y = size
         r.resolution_percentage = 100
         r.film_transparent = False
+        r.use_persistent_data = True  # keep the scene loaded from view to view
         sc.camera = cam
         for name, yaw in views:
             cam.rotation_euler = Euler((math.radians(90), 0, math.radians(yaw)))
@@ -921,7 +922,7 @@ def preview_views(path_stem, objects=None, size=512, engine='CYCLES', samples=8,
             out.append(r.filepath)
     finally:
         (r.engine, r.resolution_x, r.resolution_y, r.resolution_percentage, r.filepath,
-         sc.camera, r.film_transparent) = keep
+         sc.camera, r.film_transparent, r.use_persistent_data) = keep
         if keep_samples is not None:
             sc.cycles.samples = keep_samples
         bpy.data.objects.remove(cam); bpy.data.objects.remove(sun)
